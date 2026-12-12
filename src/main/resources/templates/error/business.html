@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
 <head th:replace="~{fragments/layout :: head('Hata')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container">
-    <div class="alert alert-warning" id="error-message" th:text="${message}">Islem yapilamadi.</div>
-    <a href="javascript:history.back()" id="go-back" class="btn btn-secondary">Geri don</a>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="content">
+        <div class="alert alert-warning" id="error-message" th:text="${message}">Islem yapilamadi.</div>
+        <a href="javascript:history.back()" id="go-back" class="btn btn-secondary">Geri don</a>
+    </main>
 </div>
 </body>
 </html>

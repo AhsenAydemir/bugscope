@@ -32,4 +32,7 @@ public class BugForm {
 
     @NotNull(message = "Onem derecesi secilmelidir")
     private Severity severity;
+
+    /** Benzer hata uyarisi gosterildikten sonra kullanici "yine de kaydet" derse true olur. */
+    private boolean confirmSimilar;
 }

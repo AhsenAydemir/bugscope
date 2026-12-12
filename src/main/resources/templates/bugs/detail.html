@@ -1,53 +1,63 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" data-bs-theme="dark">
 <head th:replace="~{fragments/layout :: head('Hata Detayi')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container">
-    <a th:href="@{/projects/{id}(id=${bug.project.id})}" id="back-to-project" th:text="'< ' + ${bug.project.name}">Proje</a>
-    <h1 class="h3 mt-2" id="bug-title" th:text="'#' + ${bug.id} + ' ' + ${bug.title}">Baslik</h1>
-    <p>
-        Durum: <span id="bug-status" class="badge bg-primary" th:text="${bug.status}">OPEN</span>
-        Onem: <span id="bug-severity" class="badge bg-danger" th:text="${bug.severity}">HIGH</span>
-        Atanan: <span id="bug-assignee" th:text="${bug.assignee != null ? bug.assignee.username : '-'}">-</span>
-    </p>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('bugs')}"></aside>
+    <main class="content">
+        <a th:href="@{/projects/{id}(id=${bug.project.id})}" id="back-to-project" class="small" th:text="'< ' + ${bug.project.name}">Proje</a>
+        <h1 class="h4 mt-2" id="bug-title" th:text="'#' + ${bug.id} + ' ' + ${bug.title}">Baslik</h1>
+        <div class="d-flex gap-3 align-items-center mb-3 small">
+            <span id="bug-status" th:replace="~{fragments/layout :: st(${bug.status})}"></span>
+            <span id="bug-severity" th:replace="~{fragments/layout :: sev(${bug.severity})}"></span>
+            <span>Raporlayan: <strong id="bug-reporter" th:text="${bug.reporter.username}">tester</strong></span>
+            <span>Atanan: <strong id="bug-assignee" th:text="${bug.assignee != null ? bug.assignee.username : '-'}">-</strong></span>
+        </div>
+        <!-- Selenium icin sade metin -->
+        <span id="bug-status-text" class="d-none" th:text="${bug.status}"></span>
 
-    <div class="row">
-        <div class="col-md-8">
-            <h2 class="h5">Aciklama</h2><p id="bug-description" th:text="${bug.description}"></p>
-            <h2 class="h5">Hata adimlari</h2><p id="bug-steps" th:text="${bug.stepsToReproduce}"></p>
-            <h2 class="h5">Beklenen sonuc</h2><p id="bug-expected" th:text="${bug.expectedResult}"></p>
-            <h2 class="h5">Gerceklesen sonuc</h2><p id="bug-actual" th:text="${bug.actualResult}"></p>
-            <div th:if="${bug.resolutionNote}">
-                <h2 class="h5">Cozum aciklamasi</h2><p id="bug-resolution" th:text="${bug.resolutionNote}"></p>
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="panel mb-3">
+                    <h2 class="h6 text-secondary">Aciklama</h2><p id="bug-description" th:text="${bug.description}"></p>
+                    <h2 class="h6 text-secondary">Hata adimlari</h2><p id="bug-steps" style="white-space: pre-line" th:text="${bug.stepsToReproduce}"></p>
+                    <div class="row">
+                        <div class="col-md-6"><h2 class="h6 text-secondary">Beklenen sonuc</h2><p id="bug-expected" th:text="${bug.expectedResult}"></p></div>
+                        <div class="col-md-6"><h2 class="h6 text-secondary">Gerceklesen sonuc</h2><p id="bug-actual" th:text="${bug.actualResult}"></p></div>
+                    </div>
+                    <div th:if="${bug.resolutionNote}">
+                        <h2 class="h6 text-secondary">Cozum aciklamasi</h2><p id="bug-resolution" th:text="${bug.resolutionNote}"></p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2 class="h6 mb-3">Yorumlar</h2>
+                    <ul class="list-group mb-3" id="comment-list">
+                        <li class="list-group-item" th:each="c : ${comments}" th:id="'comment-' + ${c.id}">
+                            <strong th:text="${c.author.username}">kullanici</strong>
+                            <small class="text-secondary" th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
+                            <div th:text="${c.content}">yorum</div>
+                        </li>
+                        <li class="list-group-item text-secondary" th:if="${comments.isEmpty()}">Henuz yorum yok.</li>
+                    </ul>
+                    <form th:action="@{/bugs/{id}/comments(id=${bug.id})}" method="post" id="comment-form">
+                        <textarea name="content" id="comment-content" class="form-control mb-2" rows="2" required></textarea>
+                        <button type="submit" id="comment-submit" class="btn btn-outline-primary btn-sm">Yorum Ekle</button>
+                    </form>
+                </div>
             </div>
 
-            <h2 class="h5 mt-4">Yorumlar</h2>
-            <ul class="list-group mb-3" id="comment-list">
-                <li class="list-group-item" th:each="c : ${comments}" th:id="'comment-' + ${c.id}">
-                    <strong th:text="${c.author.username}">kullanici</strong>
-                    <small class="text-muted" th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
-                    <div th:text="${c.content}">yorum</div>
-                </li>
-            </ul>
-            <form th:action="@{/bugs/{id}/comments(id=${bug.id})}" method="post" id="comment-form">
-                <textarea name="content" id="comment-content" class="form-control mb-2" rows="2" required></textarea>
-                <button type="submit" id="comment-submit" class="btn btn-outline-primary btn-sm">Yorum Ekle</button>
-            </form>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card mb-3">
-                <div class="card-header">Islemler</div>
-                <div class="card-body">
+            <div class="col-lg-4">
+                <div class="panel mb-3">
+                    <h2 class="h6 mb-3">Islemler</h2>
                     <form sec:authorize="hasRole('DEVELOPER')" th:if="${bug.status.name() == 'OPEN'}"
                           th:action="@{/bugs/{id}/assign(id=${bug.id})}" method="post" class="mb-3">
                         <button type="submit" id="assign-me-button" class="btn btn-success w-100">Uzerime al</button>
                     </form>
 
-                    <form th:unless="${#lists.isEmpty(allowedStatuses)}" th:action="@{/bugs/{id}/status(id=${bug.id})}"
+                    <form th:unless="${allowedStatuses.isEmpty()}" th:action="@{/bugs/{id}/status(id=${bug.id})}"
                           method="post" id="status-form" class="mb-3">
-                        <label for="status-select" class="form-label">Yeni durum</label>
+                        <label for="status-select" class="form-label small">Yeni durum</label>
                         <select name="status" id="status-select" class="form-select mb-2">
                             <option th:each="s : ${allowedStatuses}" th:value="${s}" th:text="${s}"></option>
                         </select>
@@ -55,33 +65,34 @@
                                   placeholder="Not (RESOLVED icin cozum aciklamasi zorunlu)"></textarea>
                         <button type="submit" id="status-submit" class="btn btn-primary w-100">Durumu Guncelle</button>
                     </form>
-                    <p th:if="${#lists.isEmpty(allowedStatuses)}" id="no-actions" class="text-muted small">
+                    <p th:if="${allowedStatuses.isEmpty()}" id="no-actions" class="text-secondary small">
                         Bu hata icin yapabileceginiz durum degisikligi yok.</p>
 
-                    <form sec:authorize="hasAnyRole('DEVELOPER','ADMIN')" th:action="@{/bugs/{id}/severity(id=${bug.id})}"
-                          method="post" id="severity-form">
-                        <label for="severity-select" class="form-label">Onem derecesi</label>
+                    <form sec:authorize="hasAnyRole('DEVELOPER','ADMIN')" th:if="${bug.status.name() != 'CLOSED'}"
+                          th:action="@{/bugs/{id}/severity(id=${bug.id})}" method="post" id="severity-form">
+                        <label for="severity-select" class="form-label small">Onem derecesi</label>
                         <select name="severity" id="severity-select" class="form-select mb-2">
-                            <option th:each="s : ${severities}" th:value="${s}" th:text="${s}"
-                                    th:selected="${s == bug.severity}"></option>
+                            <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == bug.severity}"></option>
                         </select>
                         <button type="submit" id="severity-submit" class="btn btn-outline-secondary w-100">Onem Guncelle</button>
                     </form>
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="card-header">Durum gecmisi</div>
-                <ul class="list-group list-group-flush" id="history-list">
-                    <li class="list-group-item small" th:each="h : ${history}">
-                        <span th:text="${h.fromStatus != null ? h.fromStatus + ' -> ' : ''} + ${h.toStatus}">OPEN</span><br>
-                        <span class="text-muted" th:text="${h.changedBy.username} + ', ' + ${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')}"></span>
-                        <div th:if="${h.note}" th:text="${h.note}"></div>
-                    </li>
-                </ul>
+                <div class="panel">
+                    <h2 class="h6 mb-3">Durum gecmisi</h2>
+                    <ul class="list-unstyled mb-0" id="history-list">
+                        <li class="mb-3 small" th:each="h : ${history}">
+                            <span th:if="${h.fromStatus != null}" th:replace="~{fragments/layout :: st(${h.fromStatus})}"></span>
+                            <span th:if="${h.fromStatus != null}">&rarr;</span>
+                            <span th:replace="~{fragments/layout :: st(${h.toStatus})}"></span>
+                            <div class="text-secondary mt-1" th:text="${h.changedBy.username} + ', ' + ${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')}"></div>
+                            <div th:if="${h.note}" th:text="${h.note}"></div>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 </body>
 </html>

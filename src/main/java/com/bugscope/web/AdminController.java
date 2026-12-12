@@ -68,6 +68,38 @@ public class AdminController {
         return "admin/projects";
     }
 
+    @GetMapping("/projects/{id}/edit")
+    public String editProject(@PathVariable Long id, Principal principal, Model model) {
+        var project = projectService.getProject(id, currentUser.get(principal));
+        ProjectForm form = new ProjectForm();
+        form.setName(project.getName());
+        form.setDescription(project.getDescription());
+        model.addAttribute("form", form);
+        model.addAttribute("projectId", id);
+        return "admin/project-edit";
+    }
+
+    @PostMapping("/projects/{id}/edit")
+    public String updateProject(@PathVariable Long id, @Valid @ModelAttribute("form") ProjectForm form,
+                                BindingResult result, Principal principal, Model model) {
+        if (!result.hasErrors()) {
+            try {
+                projectService.updateProject(id, form.getName(), form.getDescription(), currentUser.get(principal));
+                return "redirect:/admin/projects";
+            } catch (BusinessException e) {
+                model.addAttribute("errorMessage", e.getMessage());
+            }
+        }
+        model.addAttribute("projectId", id);
+        return "admin/project-edit";
+    }
+
+    @PostMapping("/projects/{id}/delete")
+    public String deleteProject(@PathVariable Long id, Principal principal) {
+        projectService.deleteProject(id, currentUser.get(principal));
+        return "redirect:/admin/projects";
+    }
+
     @PostMapping("/projects/{id}/members")
     public String addMember(@PathVariable Long id, @RequestParam Long userId, Principal principal) {
         projectService.addMember(id, userId, currentUser.get(principal));

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
 <head th:replace="~{fragments/layout :: head('Giris')}"></head>
 <body>
-<div class="container" style="max-width: 420px; margin-top: 80px;">
-    <h1 class="h3 mb-3 text-center">BugScope</h1>
-    <p class="text-center text-muted">Find It. Fix It. Verify It.</p>
+<div class="auth-box panel">
+    <h1 class="h3 text-center mb-1">Bug<span style="color:#7c8cff">Scope</span></h1>
+    <p class="text-center text-secondary mb-4">Find It. Fix It. Verify It.</p>
     <div th:if="${param.error}" id="login-error" class="alert alert-danger">Kullanici adi veya sifre hatali.</div>
     <div th:if="${param.logout}" id="logout-message" class="alert alert-info">Cikis yapildi.</div>
     <div th:if="${param.registered}" id="register-success" class="alert alert-success">Kayit basarili, giris yapabilirsiniz.</div>
@@ -19,7 +19,7 @@
         </div>
         <button type="submit" id="login-button" class="btn btn-primary w-100">Giris Yap</button>
     </form>
-    <p class="mt-3 text-center"><a id="register-link" th:href="@{/register}">Hesabin yok mu? Kayit ol</a></p>
+    <p class="mt-3 text-center mb-0"><a id="register-link" th:href="@{/register}">Hesabin yok mu? Kayit ol</a></p>
 </div>
 </body>
 </html>

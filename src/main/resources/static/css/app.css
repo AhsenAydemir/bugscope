@@ -1,0 +1,54 @@
+/* BugScope koyu tema */
+:root {
+    --bs-body-bg: #15161c;
+    --panel: #1e1f27;
+    --panel-border: #2c2d37;
+}
+body { background: var(--bs-body-bg); }
+
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+    width: 230px; flex-shrink: 0; background: #1a1b22; border-right: 1px solid var(--panel-border);
+    padding: 1.25rem 0.75rem; position: sticky; top: 0; height: 100vh;
+}
+.sidebar .brand { font-size: 1.4rem; font-weight: 700; color: #fff; text-decoration: none; padding: 0 .75rem; }
+.sidebar .brand span { color: #7c8cff; }
+.sidebar .section { font-size: .7rem; letter-spacing: .12em; color: #8a8c99; margin: 1.5rem .75rem .5rem; }
+.sidebar .nav-link { color: #c9cad3; border-radius: .5rem; padding: .5rem .75rem; }
+.sidebar .nav-link:hover { background: #262733; color: #fff; }
+.sidebar .nav-link.active { background: #2a2c3d; color: #fff; border-left: 3px solid #7c8cff; }
+.sidebar .user-box { position: absolute; bottom: 1rem; left: .75rem; right: .75rem; }
+
+.content { flex: 1; padding: 1.75rem 2rem; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--panel-border); border-radius: .75rem; padding: 1.25rem; }
+.stat-card .label { color: #a3a5b3; font-size: .9rem; }
+.stat-card .value { font-size: 2.2rem; font-weight: 600; }
+
+.table { --bs-table-bg: transparent; }
+.table > :not(caption) > * > * { border-color: var(--panel-border); }
+
+/* Onem dereceleri */
+.sev { font-weight: 600; font-size: .8rem; padding: .3rem .6rem; border-radius: .35rem; display: inline-block; }
+.sev-CRITICAL { background: #f05d5e; color: #1a0606; }
+.sev-HIGH { background: #ffad1f; color: #261800; }
+.sev-MEDIUM { background: #f6e36b; color: #262200; }
+.sev-LOW { background: #8f96a3; color: #111; }
+
+/* Durumlar */
+.st { font-size: .8rem; padding: .25rem .55rem; border-radius: 1rem; border: 1px solid; display: inline-block; }
+.st-OPEN { color: #7cc4ff; border-color: #7cc4ff55; }
+.st-ASSIGNED { color: #b39cff; border-color: #b39cff55; }
+.st-IN_PROGRESS { color: #ffad1f; border-color: #ffad1f55; }
+.st-RESOLVED { color: #4fd1c5; border-color: #4fd1c555; }
+.st-VERIFIED { color: #5ee08a; border-color: #5ee08a55; }
+.st-REOPENED { color: #f05d5e; border-color: #f05d5e55; }
+.st-CLOSED { color: #8f96a3; border-color: #8f96a355; }
+.st-REJECTED { color: #6b6e7a; border-color: #6b6e7a55; text-decoration: line-through; }
+
+.bar { height: .55rem; border-radius: 1rem; background: #2c2d37; overflow: hidden; }
+.bar > div { height: 100%; border-radius: 1rem; background: #7c8cff; }
+.bar .bg-CRITICAL { background: #f05d5e; } .bar .bg-HIGH { background: #ffad1f; }
+.bar .bg-MEDIUM { background: #f6e36b; } .bar .bg-LOW { background: #8f96a3; }
+
+.auth-box { max-width: 420px; margin: 8vh auto; }
+a { color: #9aa6ff; }

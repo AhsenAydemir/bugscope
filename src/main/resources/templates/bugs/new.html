@@ -1,48 +1,69 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
 <head th:replace="~{fragments/layout :: head('Yeni Hata')}"></head>
 <body>
-<nav th:replace="~{fragments/layout :: navbar}"></nav>
-<div class="container" style="max-width: 720px;">
-    <h1 class="h3 mb-3">Yeni Hata Raporu - <span th:text="${project.name}">Proje</span></h1>
-    <div th:if="${errorMessage}" id="bug-error" class="alert alert-danger" th:text="${errorMessage}"></div>
-    <form th:action="@{/projects/{id}/bugs(id=${project.id})}" th:object="${form}" method="post" id="bug-form">
-        <div class="mb-3">
-            <label for="bug-title" class="form-label">Baslik</label>
-            <input type="text" id="bug-title" th:field="*{title}" class="form-control">
-            <div class="text-danger small" id="title-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('projects')}"></aside>
+    <main class="content" style="max-width: 860px;">
+        <h1 class="h4 mb-3">Yeni Hata Raporu <span class="text-secondary" th:text="'- ' + ${project.name}">Proje</span></h1>
+        <div th:if="${errorMessage}" id="bug-error" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <!-- Benzer hata uyarisi (dokuman 4.1) -->
+        <div th:if="${similarBugs}" id="similar-warning" class="alert alert-warning">
+            <strong>Benzer hata kayitlari bulundu.</strong> Ayni hatayi tekrar bildiriyor olabilirsiniz:
+            <ul class="mb-2 mt-2" id="similar-list">
+                <li th:each="s : ${similarBugs}" th:id="'similar-' + ${s.id}">
+                    <span th:text="'#' + ${s.id} + ' ' + ${s.title}">baslik</span>
+                    <span th:replace="~{fragments/layout :: st(${s.status})}"></span>
+                </li>
+            </ul>
+            Farkli bir hata ise asagidaki kutuyu isaretleyip tekrar kaydedin.
         </div>
-        <div class="mb-3">
-            <label for="bug-description" class="form-label">Aciklama</label>
-            <textarea id="bug-description" th:field="*{description}" class="form-control" rows="3"></textarea>
-            <div class="text-danger small" id="description-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
-        </div>
-        <div class="mb-3">
-            <label for="bug-steps" class="form-label">Hata adimlari</label>
-            <textarea id="bug-steps" th:field="*{stepsToReproduce}" class="form-control" rows="3"></textarea>
-            <div class="text-danger small" id="steps-error" th:if="${#fields.hasErrors('stepsToReproduce')}" th:errors="*{stepsToReproduce}"></div>
-        </div>
-        <div class="mb-3">
-            <label for="bug-expected" class="form-label">Beklenen sonuc</label>
-            <textarea id="bug-expected" th:field="*{expectedResult}" class="form-control" rows="2"></textarea>
-            <div class="text-danger small" id="expected-error" th:if="${#fields.hasErrors('expectedResult')}" th:errors="*{expectedResult}"></div>
-        </div>
-        <div class="mb-3">
-            <label for="bug-actual" class="form-label">Gerceklesen sonuc</label>
-            <textarea id="bug-actual" th:field="*{actualResult}" class="form-control" rows="2"></textarea>
-            <div class="text-danger small" id="actual-error" th:if="${#fields.hasErrors('actualResult')}" th:errors="*{actualResult}"></div>
-        </div>
-        <div class="mb-3">
-            <label for="bug-severity" class="form-label">Onem derecesi</label>
-            <select id="bug-severity" th:field="*{severity}" class="form-select">
-                <option value="">Seciniz</option>
-                <option th:each="s : ${severities}" th:value="${s}" th:text="${s}"></option>
-            </select>
-            <div class="text-danger small" id="severity-error" th:if="${#fields.hasErrors('severity')}" th:errors="*{severity}"></div>
-        </div>
-        <button type="submit" id="bug-submit" class="btn btn-primary">Kaydet</button>
-        <a th:href="@{/projects/{id}(id=${project.id})}" id="bug-cancel" class="btn btn-link">Vazgec</a>
-    </form>
+
+        <form th:action="@{/projects/{id}/bugs(id=${project.id})}" th:object="${form}" method="post" id="bug-form" class="panel">
+            <div class="mb-3">
+                <label for="bug-title" class="form-label">Baslik</label>
+                <input type="text" id="bug-title" th:field="*{title}" class="form-control">
+                <div class="text-danger small" id="title-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="bug-description" class="form-label">Aciklama</label>
+                <textarea id="bug-description" th:field="*{description}" class="form-control" rows="3"></textarea>
+                <div class="text-danger small" id="description-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="bug-steps" class="form-label">Hata adimlari</label>
+                <textarea id="bug-steps" th:field="*{stepsToReproduce}" class="form-control" rows="3"></textarea>
+                <div class="text-danger small" id="steps-error" th:if="${#fields.hasErrors('stepsToReproduce')}" th:errors="*{stepsToReproduce}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="bug-expected" class="form-label">Beklenen sonuc</label>
+                    <textarea id="bug-expected" th:field="*{expectedResult}" class="form-control" rows="2"></textarea>
+                    <div class="text-danger small" id="expected-error" th:if="${#fields.hasErrors('expectedResult')}" th:errors="*{expectedResult}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="bug-actual" class="form-label">Gerceklesen sonuc</label>
+                    <textarea id="bug-actual" th:field="*{actualResult}" class="form-control" rows="2"></textarea>
+                    <div class="text-danger small" id="actual-error" th:if="${#fields.hasErrors('actualResult')}" th:errors="*{actualResult}"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="bug-severity" class="form-label">Onem derecesi</label>
+                <select id="bug-severity" th:field="*{severity}" class="form-select">
+                    <option value="">Seciniz</option>
+                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s}"></option>
+                </select>
+                <div class="text-danger small" id="severity-error" th:if="${#fields.hasErrors('severity')}" th:errors="*{severity}"></div>
+            </div>
+            <div class="form-check mb-3" th:if="${similarBugs}">
+                <input type="checkbox" class="form-check-input" id="confirm-similar" th:field="*{confirmSimilar}">
+                <label class="form-check-label" for="confirm-similar">Bu farkli bir hata, yine de kaydet</label>
+            </div>
+            <button type="submit" id="bug-submit" class="btn btn-primary">Kaydet</button>
+            <a th:href="@{/projects/{id}(id=${project.id})}" id="bug-cancel" class="btn btn-link">Vazgec</a>
+        </form>
+    </main>
 </div>
 </body>
 </html>

@@ -4,7 +4,9 @@ import com.bugscope.model.Bug;
 import com.bugscope.model.BugStatus;
 import com.bugscope.model.Severity;
 import com.bugscope.model.User;
+import com.bugscope.service.BugFilter;
 import com.bugscope.service.BugService;
+import com.bugscope.service.ProjectService;
 import com.bugscope.service.BugWorkflow;
 import com.bugscope.service.CommentService;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +24,25 @@ public class BugController {
     private final BugService bugService;
     private final CommentService commentService;
     private final BugWorkflow workflow;
+    private final ProjectService projectService;
     private final CurrentUser currentUser;
+
+    /** Tum gorunur hatalar; proje, durum, onem ve metne gore filtrelenebilir. */
+    @GetMapping
+    public String list(@RequestParam(required = false) Long projectId,
+                       @RequestParam(required = false) BugStatus status,
+                       @RequestParam(required = false) Severity severity,
+                       @RequestParam(required = false) String q,
+                       Principal principal, Model model) {
+        User user = currentUser.get(principal);
+        BugFilter filter = new BugFilter(projectId, status, severity, q);
+        model.addAttribute("bugs", bugService.search(filter, user));
+        model.addAttribute("filter", filter);
+        model.addAttribute("projects", projectService.findVisibleProjects(user));
+        model.addAttribute("statuses", BugStatus.values());
+        model.addAttribute("severities", Severity.values());
+        return "bugs/list";
+    }
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Principal principal, Model model) {

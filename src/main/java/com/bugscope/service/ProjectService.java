@@ -5,6 +5,9 @@ import com.bugscope.exception.NotFoundException;
 import com.bugscope.model.Project;
 import com.bugscope.model.Role;
 import com.bugscope.model.User;
+import com.bugscope.repository.BugRepository;
+import com.bugscope.repository.BugStatusHistoryRepository;
+import com.bugscope.repository.CommentRepository;
 import com.bugscope.repository.ProjectRepository;
 import com.bugscope.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +23,9 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
+    private final BugRepository bugRepository;
+    private final BugStatusHistoryRepository historyRepository;
+    private final CommentRepository commentRepository;
 
     /** ADMIN tum projeleri, digerleri sadece uye olduklari projeleri gorur. */
     public List<Project> findVisibleProjects(User actor) {
@@ -53,6 +59,30 @@ public class ProjectService {
             throw new BusinessException("Bu isimde bir proje zaten var.");
         }
         return projectRepository.save(new Project(name.trim(), description));
+    }
+
+    @Transactional
+    public Project updateProject(Long id, String name, String description, User actor) {
+        UserService.requireAdmin(actor);
+        Project project = getProject(id, actor);
+        String newName = name.trim();
+        if (!project.getName().equalsIgnoreCase(newName) && projectRepository.existsByNameIgnoreCase(newName)) {
+            throw new BusinessException("Bu isimde bir proje zaten var.");
+        }
+        project.setName(newName);
+        project.setDescription(description);
+        return projectRepository.save(project);
+    }
+
+    /** Projeyi ve ona ait tum hata, yorum ve gecmis kayitlarini siler. */
+    @Transactional
+    public void deleteProject(Long id, User actor) {
+        UserService.requireAdmin(actor);
+        Project project = getProject(id, actor);
+        commentRepository.deleteByBugProject(project);
+        historyRepository.deleteByBugProject(project);
+        bugRepository.deleteByProject(project);
+        projectRepository.delete(project);
     }
 
     @Transactional

@@ -5,25 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | BugScope'">BugScope</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" id="nav-home" th:href="@{/}">BugScope</a>
-        <ul class="navbar-nav me-auto" sec:authorize="isAuthenticated()">
-            <li class="nav-item"><a class="nav-link" id="nav-projects" th:href="@{/projects}">Projeler</a></li>
-            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                <a class="nav-link" id="nav-admin-users" th:href="@{/admin/users}">Kullanicilar</a></li>
-            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                <a class="nav-link" id="nav-admin-projects" th:href="@{/admin/projects}">Proje Yonetimi</a></li>
-        </ul>
-        <div class="d-flex align-items-center" sec:authorize="isAuthenticated()">
-            <span class="text-light me-3" id="nav-username" sec:authentication="name">kullanici</span>
+<!-- Sol menu. active: o an acik olan sayfa -->
+<aside th:fragment="sidebar(active)" class="sidebar">
+    <a class="brand" id="nav-home" th:href="@{/}">Bug<span>Scope</span></a>
+    <div class="section">GENEL</div>
+    <nav class="nav flex-column">
+        <a class="nav-link" id="nav-dashboard" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}">Dashboard</a>
+        <a class="nav-link" id="nav-bugs" th:classappend="${active == 'bugs'} ? 'active'" th:href="@{/bugs}"
+           th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarim' : 'Hatalar'">Hatalar</a>
+        <a class="nav-link" id="nav-projects" th:classappend="${active == 'projects'} ? 'active'" th:href="@{/projects}">Projeler</a>
+    </nav>
+    <div sec:authorize="hasRole('ADMIN')">
+        <div class="section">YONETIM</div>
+        <nav class="nav flex-column">
+            <a class="nav-link" id="nav-admin-users" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">Kullanicilar</a>
+            <a class="nav-link" id="nav-admin-projects" th:classappend="${active == 'admin-projects'} ? 'active'" th:href="@{/admin/projects}">Proje Yonetimi</a>
+        </nav>
+    </div>
+    <div class="user-box panel p-2">
+        <div class="small text-secondary">Giris yapan</div>
+        <div class="d-flex justify-content-between align-items-center">
+            <strong id="nav-username" sec:authentication="name">kullanici</strong>
             <form th:action="@{/logout}" method="post">
                 <button type="submit" id="logout-button" class="btn btn-outline-light btn-sm">Cikis</button>
             </form>
         </div>
     </div>
-</nav>
+</aside>
+
+<!-- Tekrar kullanilan rozetler -->
+<span th:fragment="sev(s)" class="sev" th:classappend="'sev-' + ${s}" th:text="${s}">HIGH</span>
+<span th:fragment="st(s)" class="st" th:classappend="'st-' + ${s}" th:text="${s}">OPEN</span>
 </body>
 </html>

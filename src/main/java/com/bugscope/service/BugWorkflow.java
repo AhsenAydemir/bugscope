@@ -67,12 +67,12 @@ public class BugWorkflow {
                 requireAssignee(bug, actor);
             }
             case RESOLVED -> requireAssignee(bug, actor);
-            case VERIFIED, CLOSED -> requireRole(role, Role.TESTER, Role.ADMIN);
+            case VERIFIED, CLOSED -> requireReporterTester(bug, actor);
             case REOPENED -> {
                 if (current == CLOSED) {
-                    requireRole(role, Role.ADMIN);
+                    requireRole(role, Role.ADMIN); // kapali hatayi normal kullanici acamaz
                 } else {
-                    requireRole(role, Role.TESTER, Role.ADMIN);
+                    requireReporterTester(bug, actor);
                 }
             }
             case REJECTED -> requireRole(role, Role.DEVELOPER, Role.ADMIN);
@@ -104,6 +104,16 @@ public class BugWorkflow {
             }
         }
         throw new AccessDeniedException(actual + " rolu bu islemi yapamaz.");
+    }
+
+    /** Dogrulama/kapatma/yeniden acma: hatayi raporlayan tester (ilgili tester) veya ADMIN. */
+    private void requireReporterTester(Bug bug, User actor) {
+        if (actor.getRole() == Role.ADMIN) {
+            return;
+        }
+        if (actor.getRole() != Role.TESTER || !bug.getReporter().getId().equals(actor.getId())) {
+            throw new AccessDeniedException("Bu islemi sadece hatayi raporlayan tester yapabilir.");
+        }
     }
 
     private void requireAssignee(Bug bug, User actor) {

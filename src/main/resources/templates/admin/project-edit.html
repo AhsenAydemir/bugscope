@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<head th:replace="~{fragments/layout :: head('Proje Duzenle')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-projects')}"></aside>
+    <main class="content" style="max-width: 640px;">
+        <h1 class="h4 mb-3">Proje Duzenle</h1>
+        <div th:if="${errorMessage}" id="project-error" class="alert alert-danger" th:text="${errorMessage}"></div>
+        <form th:action="@{/admin/projects/{id}/edit(id=${projectId})}" th:object="${form}" method="post" id="project-edit-form" class="panel">
+            <div class="mb-3">
+                <label for="edit-name" class="form-label">Proje adi</label>
+                <input type="text" id="edit-name" th:field="*{name}" class="form-control">
+                <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="mb-3">
+                <label for="edit-description" class="form-label">Aciklama</label>
+                <textarea id="edit-description" th:field="*{description}" class="form-control" rows="3"></textarea>
+            </div>
+            <button type="submit" id="edit-submit" class="btn btn-primary">Kaydet</button>
+            <a th:href="@{/admin/projects}" class="btn btn-link">Vazgec</a>
+        </form>
+    </main>
+</div>
+</body>
+</html>

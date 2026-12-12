@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -56,20 +57,47 @@ public class BugService {
         return saved;
     }
 
+    /**
+     * Tek hata. Kurallar: proje uyesi olmali; TESTER sadece kendi raporunu gorur (dokuman 3.1).
+     */
     public Bug getBug(Long bugId, User actor) {
         Bug bug = bugRepository.findById(bugId)
                 .orElseThrow(() -> new NotFoundException("Hata bulunamadi: " + bugId));
         projectService.checkAccess(bug.getProject(), actor);
+        if (actor.getRole() == Role.TESTER && !bug.getReporter().getId().equals(actor.getId())) {
+            throw new AccessDeniedException("TESTER sadece kendi hata raporlarini gorebilir.");
+        }
         return bug;
     }
 
-    /** Projenin hatalari; severity verilirse ona gore filtrelenir. */
-    public List<Bug> listBugs(Long projectId, Severity severity, User actor) {
-        Project project = projectService.getProject(projectId, actor);
-        if (severity == null) {
-            return bugRepository.findByProjectOrderByCreatedAtDesc(project);
+    /**
+     * Kullanicinin gorebilecegi tum hatalar:
+     * ADMIN hepsini, DEVELOPER uye oldugu projelerinkini, TESTER sadece kendi raporlarini.
+     */
+    public List<Bug> findVisibleBugs(User actor) {
+        return switch (actor.getRole()) {
+            case ADMIN -> bugRepository.findAllByOrderByCreatedAtDesc();
+            case DEVELOPER -> {
+                List<Project> projects = projectService.findVisibleProjects(actor);
+                yield projects.isEmpty() ? List.of() : bugRepository.findByProjectInOrderByCreatedAtDesc(projects);
+            }
+            case TESTER -> bugRepository.findByReporterOrderByCreatedAtDesc(actor);
+        };
+    }
+
+    /** Gorunur hatalar uzerinde proje/durum/onem/metin filtresi. */
+    public List<Bug> search(BugFilter filter, User actor) {
+        if (filter.projectId() != null) {
+            projectService.getProject(filter.projectId(), actor); // uyelik kontrolu
         }
-        return bugRepository.findByProjectAndSeverityOrderByCreatedAtDesc(project, severity);
+        String q = filter.query() == null ? "" : filter.query().trim().toLowerCase(Locale.ROOT);
+        return findVisibleBugs(actor).stream()
+                .filter(b -> filter.projectId() == null || b.getProject().getId().equals(filter.projectId()))
+                .filter(b -> filter.status() == null || b.getStatus() == filter.status())
+                .filter(b -> filter.severity() == null || b.getSeverity() == filter.severity())
+                .filter(b -> q.isEmpty() || b.getTitle().toLowerCase(Locale.ROOT).contains(q)
+                        || b.getDescription().toLowerCase(Locale.ROOT).contains(q))
+                .toList();
     }
 
     /**
