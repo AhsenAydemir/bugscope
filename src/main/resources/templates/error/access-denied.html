@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yetkisiz')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="alert alert-danger" id="access-denied-message">
+        Bu islem icin yetkiniz yok. <span th:if="${message}" th:text="${message}"></span>
+    </div>
+    <a th:href="@{/}" id="go-home" class="btn btn-secondary">Ana sayfa</a>
+</div>
+</body>
+</html>

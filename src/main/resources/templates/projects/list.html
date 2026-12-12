@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Projeler')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Projelerim</h1>
+    <p th:if="${#lists.isEmpty(projects)}" id="no-projects" class="text-muted">Uye oldugunuz proje yok.</p>
+    <table class="table table-hover" id="project-table" th:unless="${#lists.isEmpty(projects)}">
+        <thead><tr><th>Proje</th><th>Aciklama</th><th>Uye sayisi</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${projects}" th:id="'project-row-' + ${p.id}">
+            <td><a th:id="'project-link-' + ${p.id}" th:href="@{/projects/{id}(id=${p.id})}" th:text="${p.name}">Proje</a></td>
+            <td th:text="${p.description}">aciklama</td>
+            <td th:text="${p.members.size()}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

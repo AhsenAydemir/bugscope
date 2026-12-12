@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanicilar')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Kullanici Yonetimi</h1>
+    <table class="table" id="user-table">
+        <thead><tr><th>Kullanici</th><th>E-posta</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}" th:id="'user-row-' + ${u.id}">
+            <td th:text="${u.username}">kullanici</td>
+            <td th:text="${u.email}">e-posta</td>
+            <td>
+                <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1">
+                    <select name="role" class="form-select form-select-sm" th:id="'role-select-' + ${u.id}">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-outline-primary" th:id="'role-submit-' + ${u.id}">Kaydet</button>
+                </form>
+            </td>
+            <td th:text="${u.active ? 'Aktif' : 'Pasif'}" th:id="'user-active-' + ${u.id}">Aktif</td>
+            <td>
+                <form th:action="@{/admin/users/{id}/active(id=${u.id})}" method="post">
+                    <input type="hidden" name="active" th:value="${!u.active}">
+                    <button type="submit" class="btn btn-sm btn-outline-warning" th:id="'toggle-active-' + ${u.id}"
+                            th:text="${u.active ? 'Pasif yap' : 'Aktif yap'}">Pasif yap</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

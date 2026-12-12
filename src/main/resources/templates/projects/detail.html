@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Proje')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3" id="project-name" th:text="${project.name}">Proje</h1>
+        <a sec:authorize="hasAnyRole('TESTER','ADMIN')" id="new-bug-button" class="btn btn-primary"
+           th:href="@{/projects/{id}/bugs/new(id=${project.id})}">Yeni Hata Raporu</a>
+    </div>
+    <p class="text-muted" th:text="${project.description}"></p>
+
+    <form method="get" class="row g-2 mb-3" id="severity-filter-form">
+        <div class="col-auto">
+            <select name="severity" id="severity-filter" class="form-select">
+                <option value="">Tum onem dereceleri</option>
+                <option th:each="s : ${severities}" th:value="${s}" th:text="${s}"
+                        th:selected="${s == selectedSeverity}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" id="filter-button" class="btn btn-outline-secondary">Filtrele</button></div>
+    </form>
+
+    <p th:if="${#lists.isEmpty(bugs)}" id="no-bugs" class="text-muted">Bu projede hata kaydi yok.</p>
+    <table class="table table-hover" id="bug-table" th:unless="${#lists.isEmpty(bugs)}">
+        <thead><tr><th>#</th><th>Baslik</th><th>Onem</th><th>Durum</th><th>Raporlayan</th><th>Atanan</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${bugs}" th:id="'bug-row-' + ${b.id}">
+            <td th:text="${b.id}">1</td>
+            <td><a th:id="'bug-link-' + ${b.id}" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">baslik</a></td>
+            <td th:text="${b.severity}" class="bug-severity">HIGH</td>
+            <td th:text="${b.status}" class="bug-status">OPEN</td>
+            <td th:text="${b.reporter.username}">tester</td>
+            <td th:text="${b.assignee != null ? b.assignee.username : '-'}">-</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

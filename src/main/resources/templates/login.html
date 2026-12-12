@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giris')}"></head>
+<body>
+<div class="container" style="max-width: 420px; margin-top: 80px;">
+    <h1 class="h3 mb-3 text-center">BugScope</h1>
+    <p class="text-center text-muted">Find It. Fix It. Verify It.</p>
+    <div th:if="${param.error}" id="login-error" class="alert alert-danger">Kullanici adi veya sifre hatali.</div>
+    <div th:if="${param.logout}" id="logout-message" class="alert alert-info">Cikis yapildi.</div>
+    <div th:if="${param.registered}" id="register-success" class="alert alert-success">Kayit basarili, giris yapabilirsiniz.</div>
+    <form th:action="@{/login}" method="post" id="login-form">
+        <div class="mb-3">
+            <label for="username" class="form-label">Kullanici adi</label>
+            <input type="text" id="username" name="username" class="form-control" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Sifre</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" id="login-button" class="btn btn-primary w-100">Giris Yap</button>
+    </form>
+    <p class="mt-3 text-center"><a id="register-link" th:href="@{/register}">Hesabin yok mu? Kayit ol</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Proje Yonetimi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <h1 class="h3 mb-3">Proje Yonetimi</h1>
+    <div th:if="${errorMessage}" id="project-error" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/admin/projects}" th:object="${form}" method="post" id="project-form" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" id="project-name-input" th:field="*{name}" class="form-control" placeholder="Proje adi">
+            <div class="text-danger small" id="project-name-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        </div>
+        <div class="col-md-6">
+            <input type="text" id="project-description-input" th:field="*{description}" class="form-control" placeholder="Aciklama">
+        </div>
+        <div class="col-md-2"><button type="submit" id="project-submit" class="btn btn-primary w-100">Olustur</button></div>
+    </form>
+
+    <div class="card mb-3" th:each="p : ${projects}" th:id="'admin-project-' + ${p.id}">
+        <div class="card-header"><strong th:text="${p.name}">Proje</strong></div>
+        <div class="card-body">
+            <ul class="mb-2">
+                <li th:each="m : ${p.members}">
+                    <span th:text="${m.username} + ' (' + ${m.role} + ')'">uye</span>
+                    <form th:action="@{/admin/projects/{pid}/members/{uid}/remove(pid=${p.id},uid=${m.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0 ms-2"
+                                th:id="'remove-member-' + ${p.id} + '-' + ${m.id}">cikar</button>
+                    </form>
+                </li>
+            </ul>
+            <form th:action="@{/admin/projects/{id}/members(id=${p.id})}" method="post" class="d-flex gap-2">
+                <select name="userId" class="form-select form-select-sm" th:id="'member-select-' + ${p.id}" style="max-width: 300px;">
+                    <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username} + ' (' + ${u.role} + ')'"></option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-primary" th:id="'add-member-' + ${p.id}">Uye ekle</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

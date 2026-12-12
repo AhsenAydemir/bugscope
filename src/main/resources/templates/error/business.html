@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hata')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="alert alert-warning" id="error-message" th:text="${message}">Islem yapilamadi.</div>
+    <a href="javascript:history.back()" id="go-back" class="btn btn-secondary">Geri don</a>
+</div>
+</body>
+</html>
