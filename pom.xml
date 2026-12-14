@@ -107,6 +107,16 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!--
+				Test ayrimi:
+				- surefire: *Test / *Tests siniflari  -> unit testler  (mvn test)
+				- failsafe: *IT siniflari             -> integration testler (mvn verify)
+				Failsafe'in calisma ayarlari (integration-test + verify) Spring Boot parent'tan gelir.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
