@@ -52,7 +52,7 @@ class BugLifecycleE2E extends E2ETestBase {
         waitForStatus("CLOSED");
 
         // Kapali hatada tester'in yapabilecegi durum degisikligi kalmaz
-        assertThat(byId("no-actions").getText()).contains("durum degisikligi yok");
+        assertThat(byId("no-actions").getText()).contains("durum değişikliği yok");
         // Durum gecmisi tum adimlari gosterir: olusturma + 5 degisiklik
         assertThat(driver.findElements(By.cssSelector("#history-list > li"))).hasSize(6);
     }

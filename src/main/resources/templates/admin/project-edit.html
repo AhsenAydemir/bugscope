@@ -1,24 +1,29 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Proje Duzenle')}"></head>
+<head th:replace="~{fragments/layout :: head('Proje Düzenle')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('admin-projects')}"></header>
-    <main class="content" style="max-width: 640px;">
-        <h1 class="page-title mb-3">Proje Duzenle</h1>
+    <aside th:replace="~{fragments/layout :: sidebar('admin-projects')}"></aside>
+    <main class="content" style="max-width: 720px;">
+        <div class="crumbs"><a th:href="@{/admin/projects}">Proje Yönetimi</a> / Düzenle</div>
+        <div class="page-head"><h1 class="page-title">Proje Düzenle</h1></div>
         <div th:if="${errorMessage}" id="project-error" class="alert alert-danger" th:text="${errorMessage}"></div>
         <form th:action="@{/admin/projects/{id}/edit(id=${projectId})}" th:object="${form}" method="post" id="project-edit-form" class="panel">
-            <div class="mb-3">
-                <label for="edit-name" class="form-label">Proje adi</label>
-                <input type="text" id="edit-name" th:field="*{name}" class="form-control">
-                <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            <div class="panel-body">
+                <div class="mb-3">
+                    <label for="edit-name" class="form-label">Proje adı</label>
+                    <input type="text" id="edit-name" th:field="*{name}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                <div class="mb-1">
+                    <label for="edit-description" class="form-label">Açıklama</label>
+                    <textarea id="edit-description" th:field="*{description}" class="form-control" rows="3"></textarea>
+                </div>
             </div>
-            <div class="mb-3">
-                <label for="edit-description" class="form-label">Aciklama</label>
-                <textarea id="edit-description" th:field="*{description}" class="form-control" rows="3"></textarea>
+            <div class="px-3 py-2 border-top d-flex gap-2 justify-content-end" style="background:#fafbfc">
+                <a th:href="@{/admin/projects}" class="btn btn-default">Vazgeç</a>
+                <button type="submit" id="edit-submit" class="btn btn-primary">Kaydet</button>
             </div>
-            <button type="submit" id="edit-submit" class="btn btn-primary">Kaydet</button>
-            <a th:href="@{/admin/projects}" class="btn btn-link">Vazgec</a>
         </form>
     </main>
 </div>

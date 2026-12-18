@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Yetkisiz')}"></head>
+<head th:replace="~{fragments/layout :: head('Yetkisiz Erişim')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('')}"></header>
-    <main class="content">
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="content" style="max-width: 720px;">
+        <div class="page-head"><h1 class="page-title">Yetkisiz Erişim</h1></div>
         <div class="alert alert-danger" id="access-denied-message">
-            Bu islem icin yetkiniz yok. <span th:if="${message}" th:text="${message}"></span>
+            Bu işlem için yetkiniz yok. <span th:if="${message}" th:text="${message}"></span>
         </div>
-        <a th:href="@{/}" id="go-home" class="btn btn-secondary">Ana sayfa</a>
+        <a th:href="@{/}" id="go-home" class="btn btn-default">Genel bakışa dön</a>
     </main>
 </div>
 </body>

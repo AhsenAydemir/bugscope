@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Hata')}"></head>
+<head th:replace="~{fragments/layout :: head('İşlem Yapılamadı')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('')}"></header>
-    <main class="content">
-        <div class="alert alert-warning" id="error-message" th:text="${message}">Islem yapilamadi.</div>
-        <a href="javascript:history.back()" id="go-back" class="btn btn-secondary">Geri don</a>
+    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <main class="content" style="max-width: 720px;">
+        <div class="page-head"><h1 class="page-title">İşlem Yapılamadı</h1></div>
+        <div class="alert alert-warning" id="error-message" th:text="${message}">İşlem yapılamadı.</div>
+        <a href="javascript:history.back()" id="go-back" class="btn btn-default">Geri dön</a>
     </main>
 </div>
 </body>

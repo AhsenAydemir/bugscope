@@ -1,32 +1,38 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Kullanicilar')}"></head>
+<head th:replace="~{fragments/layout :: head('Kullanıcılar')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('users')}"></header>
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
     <main class="content">
-        <h1 class="page-title mb-3">Kullanici Yonetimi</h1>
-        <div class="panel p-0 overflow-hidden">
-            <table class="table align-middle mb-0" id="user-table">
-                <thead><tr><th class="ps-3">Kullanici</th><th>E-posta</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Kullanıcılar</h1>
+                <p class="page-sub">Kullanıcı rollerini ve hesap durumlarını yönetin.</p>
+            </div>
+        </div>
+        <div class="panel">
+            <table class="table align-middle" id="user-table">
+                <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Hesap durumu</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="u : ${users}" th:id="'user-row-' + ${u.id}">
-                    <td class="ps-3"><strong th:text="${u.username}">kullanici</strong><div class="small text-secondary" th:text="${u.fullName}"></div></td>
+                    <td><span class="user-chip"><span class="avatar" th:text="${#strings.substring(u.username, 0, 1)}">k</span>
+                        <span><strong th:text="${u.username}">kullanici</strong><span class="d-block small text-secondary" th:text="${u.fullName}"></span></span></span></td>
                     <td th:text="${u.email}">e-posta</td>
                     <td>
-                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1">
-                            <select name="role" class="form-select form-select-sm" th:id="'role-select-' + ${u.id}">
+                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-2">
+                            <select name="role" class="form-select form-select-sm" style="width: 150px;" th:id="'role-select-' + ${u.id}">
                                 <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}"></option>
                             </select>
-                            <button type="submit" class="btn btn-sm btn-outline-primary" th:id="'role-submit-' + ${u.id}">Kaydet</button>
+                            <button type="submit" class="btn btn-default btn-sm" th:id="'role-submit-' + ${u.id}">Kaydet</button>
                         </form>
                     </td>
                     <td><span th:id="'user-active-' + ${u.id}" class="st" th:classappend="${u.active} ? 'st-VERIFIED' : 'st-CLOSED'"
                               th:text="${u.active ? 'Aktif' : 'Pasif'}">Aktif</span></td>
-                    <td>
+                    <td class="text-end">
                         <form th:action="@{/admin/users/{id}/active(id=${u.id})}" method="post">
                             <input type="hidden" name="active" th:value="${!u.active}">
-                            <button type="submit" class="btn btn-sm btn-outline-warning" th:id="'toggle-active-' + ${u.id}"
+                            <button type="submit" class="btn btn-default btn-sm" th:id="'toggle-active-' + ${u.id}"
                                     th:text="${u.active ? 'Pasif yap' : 'Aktif yap'}">Pasif yap</button>
                         </form>
                     </td>

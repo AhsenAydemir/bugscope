@@ -3,17 +3,24 @@
 <head th:replace="~{fragments/layout :: head('Projeler')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('projects')}"></header>
+    <aside th:replace="~{fragments/layout :: sidebar('projects')}"></aside>
     <main class="content">
-        <h1 class="page-title mb-3">Projelerim</h1>
-        <p th:if="${projects.isEmpty()}" id="no-projects" class="text-secondary">Uye oldugunuz proje yok. Admin sizi bir projeye eklemeli.</p>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Projeler</h1>
+                <p class="page-sub">Üyesi olduğunuz projeler</p>
+            </div>
+        </div>
+        <p th:if="${projects.isEmpty()}" id="no-projects" class="panel panel-body text-secondary">Üyesi olduğunuz proje yok. Yönetici sizi bir projeye eklemelidir.</p>
         <div class="row g-3" id="project-table">
-            <div class="col-md-4" th:each="p : ${projects}" th:id="'project-row-' + ${p.id}">
-                <div class="panel project-card h-100">
-                    <span class="pic mb-3"><i class="bi bi-kanban-fill"></i></span>
-                    <h2 class="h5 fw-bold"><a class="text-decoration-none" th:id="'project-link-' + ${p.id}" th:href="@{/projects/{id}(id=${p.id})}" th:text="${p.name}">Proje</a></h2>
-                    <p class="text-secondary small mb-2" th:text="${p.description}">aciklama</p>
-                    <span class="small text-secondary"><i class="bi bi-people-fill me-1"></i><span th:text="${p.members.size()} + ' uye'">0 uye</span></span>
+            <div class="col-md-6 col-xl-4" th:each="p : ${projects}" th:id="'project-row-' + ${p.id}">
+                <div class="panel project-card">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="logo" style="background:#e7edf6;color:#1f4e8c"><i class="bi bi-folder2"></i></span>
+                        <h2 class="mb-0"><a th:id="'project-link-' + ${p.id}" th:href="@{/projects/{id}(id=${p.id})}" th:text="${p.name}">Proje</a></h2>
+                    </div>
+                    <p class="text-secondary mb-3" th:text="${p.description}">açıklama</p>
+                    <div class="foot"><i class="bi bi-people me-1"></i><span th:text="${p.members.size()} + ' üye'">0 üye</span></div>
                 </div>
             </div>
         </div>

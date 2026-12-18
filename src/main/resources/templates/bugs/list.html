@@ -1,59 +1,66 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Hatalar')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Hata Kayıtları')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('bugs')}"></header>
+    <aside th:replace="~{fragments/layout :: sidebar('bugs')}"></aside>
     <main class="content">
-        <h1 class="page-title mb-3">Hata Kayitlari</h1>
-        <form method="get" th:action="@{/bugs}" id="bug-filter-form" class="panel row g-2 mx-0 mb-3">
-            <div class="col-md-3">
-                <input type="text" name="q" id="filter-q" class="form-control" placeholder="Baslik veya aciklamada ara"
-                       th:value="${filter.query()}">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title" th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarım' : 'Hata Kayıtları'">Hata Kayıtları</h1>
+                <p class="page-sub">Kayıtları başlık, proje, durum ve önem derecesine göre filtreleyebilirsiniz.</p>
             </div>
-            <div class="col-md-3">
-                <select name="projectId" id="filter-project" class="form-select">
-                    <option value="">Tum projeler</option>
-                    <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}"
-                            th:selected="${p.id == filter.projectId()}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <select name="status" id="filter-status" class="form-select">
-                    <option value="">Tum durumlar</option>
-                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == filter.status()}"></option>
-                </select>
-            </div>
-            <div class="col-md-2">
-                <select name="severity" id="filter-severity" class="form-select">
-                    <option value="">Tum onemler</option>
-                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == filter.severity()}"></option>
-                </select>
-            </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button type="submit" id="filter-submit" class="btn btn-primary flex-fill"><i class="bi bi-funnel-fill me-1"></i>Filtrele</button>
-                <a th:href="@{/bugs}" id="filter-clear" class="btn btn-outline-secondary">Temizle</a>
-            </div>
-        </form>
+        </div>
 
-        <div class="panel p-0 overflow-hidden">
-            <table class="table table-hover align-middle mb-0" id="bug-table">
-                <thead><tr><th class="ps-4">Onem</th><th>Baslik</th><th>Proje</th><th>Durum</th><th>Raporlayan</th><th>Atanan</th><th>Tarih</th></tr></thead>
+        <div class="panel">
+            <form method="get" th:action="@{/bugs}" id="bug-filter-form" class="row g-2 p-3 border-bottom mx-0">
+                <div class="col-lg-3 ps-0">
+                    <input type="text" name="q" id="filter-q" class="form-control" placeholder="Başlık veya açıklamada ara"
+                           th:value="${filter.query()}">
+                </div>
+                <div class="col-lg-2">
+                    <select name="projectId" id="filter-project" class="form-select">
+                        <option value="">Tüm projeler</option>
+                        <option th:each="p : ${projects}" th:value="${p.id}" th:text="${p.name}"
+                                th:selected="${p.id == filter.projectId()}"></option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <select name="status" id="filter-status" class="form-select">
+                        <option value="">Tüm durumlar</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == filter.status()}"><th:block th:replace="~{fragments/layout :: stLabel(${s})}"></th:block></option>
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <select name="severity" id="filter-severity" class="form-select">
+                        <option value="">Tüm önem dereceleri</option>
+                        <option th:each="s : ${severities}" th:value="${s}" th:selected="${s == filter.severity()}"><th:block th:replace="~{fragments/layout :: sevLabel(${s})}"></th:block></option>
+                    </select>
+                </div>
+                <div class="col-lg-2 d-flex gap-2 pe-0">
+                    <button type="submit" id="filter-submit" class="btn btn-primary flex-fill">Filtrele</button>
+                    <a th:href="@{/bugs}" id="filter-clear" class="btn btn-default">Temizle</a>
+                </div>
+            </form>
+            <table class="table table-hover align-middle" id="bug-table">
+                <thead><tr><th>No</th><th>Başlık</th><th>Proje</th><th>Önem</th><th>Durum</th><th>Raporlayan</th><th>Atanan</th><th>Tarih</th></tr></thead>
                 <tbody>
                 <tr th:each="b : ${bugs}" th:id="'bug-row-' + ${b.id}">
-                    <td class="ps-4"><span th:replace="~{fragments/layout :: sev(${b.severity})}"></span></td>
-                    <td><a th:id="'bug-link-' + ${b.id}" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">baslik</a></td>
-                    <td th:text="${b.project.name}">proje</td>
+                    <td class="key" th:text="'#' + ${b.id}">#1</td>
+                    <td><a th:id="'bug-link-' + ${b.id}" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">başlık</a></td>
+                    <td class="text-secondary text-nowrap" th:text="${b.project.name}">proje</td>
+                    <td><span th:replace="~{fragments/layout :: sev(${b.severity})}"></span></td>
                     <td><span th:replace="~{fragments/layout :: st(${b.status})}"></span></td>
                     <td><span class="user-chip"><span class="avatar sm" th:text="${#strings.substring(b.reporter.username, 0, 1)}">t</span><span th:text="${b.reporter.username}">tester</span></span></td>
-                    <td><span class="user-chip" th:if="${b.assignee != null}"><span class="avatar sm" th:text="${#strings.substring(b.assignee.username, 0, 1)}">d</span><span th:text="${b.assignee.username}">dev</span></span><span th:if="${b.assignee == null}" class="text-secondary">-</span></td>
-                    <td class="text-secondary small" th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy')}"></td>
+                    <td><span class="user-chip" th:if="${b.assignee != null}"><span class="avatar sm" th:text="${#strings.substring(b.assignee.username, 0, 1)}">d</span><span th:text="${b.assignee.username}">dev</span></span>
+                        <span th:if="${b.assignee == null}" class="text-secondary">Atanmadı</span></td>
+                    <td class="text-secondary small text-nowrap" th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy')}"></td>
                 </tr>
-                <tr th:if="${bugs.isEmpty()}"><td colspan="7" class="ps-4 text-secondary" id="no-bugs">Kayit bulunamadi.</td></tr>
+                <tr th:if="${bugs.isEmpty()}"><td colspan="8" class="text-secondary" id="no-bugs">Filtreye uyan kayıt bulunamadı.</td></tr>
                 </tbody>
             </table>
+            <div class="px-3 py-2 border-top small text-secondary" id="bug-count" th:text="${bugs.size()} + ' kayıt'">0 kayıt</div>
         </div>
-        <p class="text-secondary small text-end mt-2" id="bug-count" th:text="${bugs.size()} + ' kayit'">0 kayit</p>
     </main>
 </div>
 </body>

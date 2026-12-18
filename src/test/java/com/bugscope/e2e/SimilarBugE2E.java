@@ -20,7 +20,7 @@ class SimilarBugE2E extends E2ETestBase {
         click("bug-submit");
 
         // 1) Kayit yapilmaz, benzer hata listesi gosterilir
-        assertThat(byId("similar-warning").getText()).contains("Benzer hata kayitlari bulundu");
+        assertThat(byId("similar-warning").getText()).contains("Benzer hata kayıtları bulundu");
         assertThat(byId("similar-list").getText()).contains("yanlis sifre");
         assertThat(driver.getCurrentUrl()).doesNotContainPattern("/bugs/\\d+$");
 

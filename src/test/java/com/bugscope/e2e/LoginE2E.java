@@ -19,7 +19,7 @@ class LoginE2E extends E2ETestBase {
     void yanlisSifredeHataMesajiGosterilirVeGirisYapilmaz() {
         login("tester", "yanlis-sifre");
 
-        assertThat(byId("login-error").getText()).contains("hatali");
+        assertThat(byId("login-error").getText()).contains("hatalı");
         assertThat(driver.getCurrentUrl()).contains("/login?error");
         assertThat(exists("nav-username")).isFalse();
     }
@@ -47,7 +47,7 @@ class LoginE2E extends E2ETestBase {
         type("reg-password", "sifre123");
         click("register-button");
 
-        assertThat(byId("register-success").getText()).contains("Kayit basarili");
+        assertThat(byId("register-success").getText()).contains("Kayıt başarılı");
 
         loginSuccessfully(username, "sifre123");
         assertThat(byId("nav-username").getText()).isEqualTo(username);

@@ -3,38 +3,42 @@
 <head th:replace="~{fragments/layout :: head('Proje')}"></head>
 <body>
 <div class="app">
-    <header th:replace="~{fragments/layout :: topbar('projects')}"></header>
+    <aside th:replace="~{fragments/layout :: sidebar('projects')}"></aside>
     <main class="content">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-            <h1 class="page-title mb-0" id="project-name" th:text="${project.name}">Proje</h1>
+        <div class="crumbs"><a th:href="@{/projects}">Projeler</a> / <span th:text="${project.name}">Proje</span></div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title" id="project-name" th:text="${project.name}">Proje</h1>
+                <p class="page-sub" th:text="${project.description}"></p>
+            </div>
             <a sec:authorize="hasAnyRole('TESTER','ADMIN')" id="new-bug-button" class="btn btn-primary"
                th:href="@{/projects/{id}/bugs/new(id=${project.id})}"><i class="bi bi-plus-lg me-1"></i>Yeni Hata Raporu</a>
         </div>
-        <p class="text-secondary" th:text="${project.description}"></p>
 
-        <form method="get" class="row g-2 mb-3 mt-2" id="severity-filter-form">
-            <div class="col-auto">
-                <select name="severity" id="severity-filter" class="form-select">
-                    <option value="">Tum onem dereceleri</option>
-                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == selectedSeverity}"></option>
-                </select>
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Hata Kayıtları</h2>
+                <form method="get" class="d-flex gap-2" id="severity-filter-form">
+                    <select name="severity" id="severity-filter" class="form-select form-select-sm" style="width: 200px;">
+                        <option value="">Tüm önem dereceleri</option>
+                        <option th:each="s : ${severities}" th:value="${s}" th:selected="${s == selectedSeverity}"><th:block th:replace="~{fragments/layout :: sevLabel(${s})}"></th:block></option>
+                    </select>
+                    <button type="submit" id="filter-button" class="btn btn-default btn-sm">Filtrele</button>
+                </form>
             </div>
-            <div class="col-auto"><button type="submit" id="filter-button" class="btn btn-outline-secondary">Filtrele</button></div>
-        </form>
-
-        <div class="panel p-0 overflow-hidden">
-            <table class="table table-hover align-middle mb-0" id="bug-table">
-                <thead><tr><th class="ps-4">#</th><th>Onem</th><th>Baslik</th><th>Durum</th><th>Raporlayan</th><th>Atanan</th></tr></thead>
+            <table class="table table-hover align-middle" id="bug-table">
+                <thead><tr><th>No</th><th>Başlık</th><th>Önem</th><th>Durum</th><th>Raporlayan</th><th>Atanan</th></tr></thead>
                 <tbody>
                 <tr th:each="b : ${bugs}" th:id="'bug-row-' + ${b.id}">
-                    <td class="ps-4" th:text="${b.id}">1</td>
+                    <td class="key" th:text="'#' + ${b.id}">#1</td>
+                    <td><a th:id="'bug-link-' + ${b.id}" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">başlık</a></td>
                     <td class="bug-severity"><span th:replace="~{fragments/layout :: sev(${b.severity})}"></span></td>
-                    <td><a th:id="'bug-link-' + ${b.id}" th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">baslik</a></td>
                     <td class="bug-status"><span th:replace="~{fragments/layout :: st(${b.status})}"></span></td>
                     <td><span class="user-chip"><span class="avatar sm" th:text="${#strings.substring(b.reporter.username, 0, 1)}">t</span><span th:text="${b.reporter.username}">tester</span></span></td>
-                    <td><span class="user-chip" th:if="${b.assignee != null}"><span class="avatar sm" th:text="${#strings.substring(b.assignee.username, 0, 1)}">d</span><span th:text="${b.assignee.username}">dev</span></span><span th:if="${b.assignee == null}" class="text-secondary">-</span></td>
+                    <td><span class="user-chip" th:if="${b.assignee != null}"><span class="avatar sm" th:text="${#strings.substring(b.assignee.username, 0, 1)}">d</span><span th:text="${b.assignee.username}">dev</span></span>
+                        <span th:if="${b.assignee == null}" class="text-secondary">Atanmadı</span></td>
                 </tr>
-                <tr th:if="${bugs.isEmpty()}"><td colspan="6" class="ps-4 text-secondary" id="no-bugs">Bu projede gorebileceginiz hata kaydi yok.</td></tr>
+                <tr th:if="${bugs.isEmpty()}"><td colspan="6" class="text-secondary" id="no-bugs">Bu projede görebileceğiniz hata kaydı yok.</td></tr>
                 </tbody>
             </table>
         </div>

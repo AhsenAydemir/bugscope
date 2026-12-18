@@ -5,49 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | BugScope'">BugScope</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
 <body>
-<!-- Logo: gradyan kare icinde bocek ikonu -->
-<span th:fragment="logo" class="logo"><i class="bi bi-bug-fill"></i></span>
+<!-- Logo -->
+<span th:fragment="logo" class="logo"><i class="bi bi-bug"></i></span>
 
-<!-- Ust menu. active: o an acik olan sayfa -->
-<header th:fragment="topbar(active)" class="topbar">
+<!-- Sol menu. active: o an acik olan sayfa -->
+<aside th:fragment="sidebar(active)" class="sidebar">
     <a class="brand" id="nav-home" th:href="@{/}">
         <span th:replace="~{fragments/layout :: logo}"></span>
-        <div>Bug<span>Scope</span></div>
+        <span>BugScope<small>Hata Takip Sistemi</small></span>
     </a>
-    <nav class="menu">
-        <a id="nav-dashboard" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
-        <a id="nav-bugs" th:classappend="${active == 'bugs'} ? 'active'" th:href="@{/bugs}"><i class="bi bi-bug"></i><span
-           th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarim' : 'Hatalar'">Hatalar</span></a>
-        <a id="nav-projects" th:classappend="${active == 'projects'} ? 'active'" th:href="@{/projects}"><i class="bi bi-kanban"></i>Projeler</a>
-        <th:block sec:authorize="hasRole('ADMIN')">
-            <a id="nav-admin-users" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i>Kullanicilar</a>
-            <a id="nav-admin-projects" th:classappend="${active == 'admin-projects'} ? 'active'" th:href="@{/admin/projects}"><i class="bi bi-gear"></i>Proje Yonetimi</a>
-        </th:block>
+    <div class="section">Genel</div>
+    <nav>
+        <a id="nav-dashboard" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}"><i class="bi bi-speedometer2"></i>Genel Bakış</a>
+        <a id="nav-bugs" th:classappend="${active == 'bugs'} ? 'active'" th:href="@{/bugs}"><i class="bi bi-list-task"></i><span
+           th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarım' : 'Hata Kayıtları'">Hata Kayıtları</span></a>
+        <a id="nav-projects" th:classappend="${active == 'projects'} ? 'active'" th:href="@{/projects}"><i class="bi bi-folder2"></i>Projeler</a>
     </nav>
-    <div class="user">
+    <th:block sec:authorize="hasRole('ADMIN')">
+        <div class="section">Yönetim</div>
+        <nav>
+            <a id="nav-admin-users" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i>Kullanıcılar</a>
+            <a id="nav-admin-projects" th:classappend="${active == 'admin-projects'} ? 'active'" th:href="@{/admin/projects}"><i class="bi bi-sliders"></i>Proje Yönetimi</a>
+        </nav>
+    </th:block>
+    <div class="user-box">
         <span class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">A</span>
-        <div class="lh-sm">
+        <div class="flex-grow-1 lh-sm">
             <strong id="nav-username" sec:authentication="name">kullanici</strong>
-            <div class="role-tag">
-                <span sec:authorize="hasRole('ADMIN')">Admin</span>
-                <span sec:authorize="hasRole('DEVELOPER')">Developer</span>
-                <span sec:authorize="hasRole('TESTER')">Tester</span>
+            <div class="role">
+                <span sec:authorize="hasRole('ADMIN')">Yönetici</span>
+                <span sec:authorize="hasRole('DEVELOPER')">Geliştirici</span>
+                <span sec:authorize="hasRole('TESTER')">Test Uzmanı</span>
             </div>
         </div>
-        <form th:action="@{/logout}" method="post" class="ms-2">
-            <button type="submit" id="logout-button" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Cikis</button>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" id="logout-button" class="btn btn-default btn-sm" title="Çıkış yap"><i class="bi bi-box-arrow-right"></i> Çıkış</button>
         </form>
     </div>
-</header>
+</aside>
+
+<!-- Enum degerlerinin Turkce karsiliklari (deger degismez, sadece gorunen metin) -->
+<th:block th:fragment="stLabel(s)" th:switch="${#strings.toString(s)}"><th:block
+    th:case="'OPEN'">Açık</th:block><th:block
+    th:case="'ASSIGNED'">Atandı</th:block><th:block
+    th:case="'IN_PROGRESS'">Üzerinde çalışılıyor</th:block><th:block
+    th:case="'RESOLVED'">Çözüldü</th:block><th:block
+    th:case="'VERIFIED'">Doğrulandı</th:block><th:block
+    th:case="'REOPENED'">Yeniden açıldı</th:block><th:block
+    th:case="'CLOSED'">Kapatıldı</th:block><th:block
+    th:case="'REJECTED'">Reddedildi</th:block><th:block
+    th:case="*" th:text="${s}"></th:block></th:block>
+
+<th:block th:fragment="sevLabel(s)" th:switch="${#strings.toString(s)}"><th:block
+    th:case="'CRITICAL'">Kritik</th:block><th:block
+    th:case="'HIGH'">Yüksek</th:block><th:block
+    th:case="'MEDIUM'">Orta</th:block><th:block
+    th:case="'LOW'">Düşük</th:block><th:block
+    th:case="*" th:text="${s}"></th:block></th:block>
 
 <!-- Tekrar kullanilan rozetler -->
-<span th:fragment="sev(s)" class="sev" th:classappend="'sev-' + ${s}" th:text="${s}">HIGH</span>
-<span th:fragment="st(s)" class="st" th:classappend="'st-' + ${s}" th:text="${s}">OPEN</span>
+<span th:fragment="sev(s)" class="sev" th:classappend="'sev-' + ${s}"><th:block th:replace="~{fragments/layout :: sevLabel(${s})}"></th:block></span>
+<span th:fragment="st(s)" class="st" th:classappend="'st-' + ${s}"><th:block th:replace="~{fragments/layout :: stLabel(${s})}"></th:block></span>
 </body>
 </html>
