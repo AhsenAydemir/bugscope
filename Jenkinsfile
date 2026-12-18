@@ -99,6 +99,10 @@ pipeline {
         // 6) DEPLOY: jar'i uret, prod profiliyle (PostgreSQL) 8082 portunda calistir,
         //    sonra uygulamanin gercekten acildigini kontrol et (health check)
         stage('Deploy') {
+            options {
+                // Deploy 5 dakikada bitmezse takilmis say ve durdur
+                timeout(time: 5, unit: 'MINUTES')
+            }
             steps {
                 // Calistirilabilir jar dosyasini uret (testler zaten gecti, tekrar kosma)
                 bat 'mvnw.cmd -B package -DskipTests'
@@ -122,13 +126,13 @@ pipeline {
                             New-Item -ItemType Directory -Force -Path $env:DEPLOY_DIR | Out-Null
                             Copy-Item -Force 'target\\bugscope-0.0.1-SNAPSHOT.jar' "$env:DEPLOY_DIR\\bugscope.jar"
 
-                            # Uygulamayi arka planda baslat
-                            Start-Process -FilePath "$env:JAVA_HOME\\bin\\java.exe" `
-                                -ArgumentList '-jar', 'bugscope.jar', '--spring.profiles.active=prod', "--server.port=$env:DEPLOY_PORT" `
-                                -WorkingDirectory $env:DEPLOY_DIR `
-                                -RedirectStandardOutput "$env:DEPLOY_DIR\\app.log" `
-                                -RedirectStandardError "$env:DEPLOY_DIR\\app-error.log" `
-                                -WindowStyle Hidden
+                            # Uygulamayi arka planda baslat.
+                            # Loglari cmd.exe'nin ">" yonlendirmesiyle yaziyoruz. Start-Process'in
+                            # -RedirectStandardOutput secenegini KULLANMIYORUZ: o secenek Jenkins'in
+                            # cikti baglantisini java surecine devrettigi icin bu adim hic bitmiyordu.
+                            $java = "$env:JAVA_HOME\\bin\\java.exe"
+                            $cmdLine = "/c `"`"$java`" -jar bugscope.jar --spring.profiles.active=prod --server.port=$env:DEPLOY_PORT > app.log 2> app-error.log`""
+                            Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdLine -WorkingDirectory $env:DEPLOY_DIR -WindowStyle Hidden
                             Write-Host "Uygulama baslatildi: http://localhost:$env:DEPLOY_PORT"
                         '''
                     }
