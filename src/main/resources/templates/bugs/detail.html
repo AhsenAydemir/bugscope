@@ -1,98 +1,121 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Hata Detayi')}"></head>
 <body>
-<div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('bugs')}"></aside>
-    <main class="content">
-        <a th:href="@{/projects/{id}(id=${bug.project.id})}" id="back-to-project" class="small" th:text="'< ' + ${bug.project.name}">Proje</a>
-        <h1 class="h4 mt-2" id="bug-title" th:text="'#' + ${bug.id} + ' ' + ${bug.title}">Baslik</h1>
-        <div class="d-flex gap-3 align-items-center mb-3 small">
-            <span id="bug-status" th:replace="~{fragments/layout :: st(${bug.status})}"></span>
-            <span id="bug-severity" th:replace="~{fragments/layout :: sev(${bug.severity})}"></span>
-            <span>Raporlayan: <strong id="bug-reporter" th:text="${bug.reporter.username}">tester</strong></span>
-            <span>Atanan: <strong id="bug-assignee" th:text="${bug.assignee != null ? bug.assignee.username : '-'}">-</strong></span>
-        </div>
-        <!-- Selenium icin sade metin -->
-        <span id="bug-status-text" class="d-none" th:text="${bug.status}"></span>
+<header th:replace="~{fragments/layout :: topbar('bugs')}"></header>
+<main class="content">
+    <!-- Ekmek kirintisi: Projeler > Proje > #id -->
+    <div class="crumbs">
+        <a th:href="@{/projects}">Projeler</a> &rsaquo;
+        <a th:href="@{/projects/{id}(id=${bug.project.id})}" id="back-to-project" th:text="${bug.project.name}">Proje</a> &rsaquo;
+        <span class="current" th:text="'#' + ${bug.id}">#1</span>
+    </div>
+    <h1 class="page-title mb-3" id="bug-title" th:text="'#' + ${bug.id} + ' ' + ${bug.title}">Baslik</h1>
+    <!-- Selenium icin sade metin -->
+    <span id="bug-status-text" class="d-none" th:text="${bug.status}"></span>
 
-        <div class="row g-3">
-            <div class="col-lg-8">
-                <div class="panel mb-3">
-                    <h2 class="h6 text-secondary">Aciklama</h2><p id="bug-description" th:text="${bug.description}"></p>
-                    <h2 class="h6 text-secondary">Hata adimlari</h2><p id="bug-steps" style="white-space: pre-line" th:text="${bug.stepsToReproduce}"></p>
-                    <div class="row">
-                        <div class="col-md-6"><h2 class="h6 text-secondary">Beklenen sonuc</h2><p id="bug-expected" th:text="${bug.expectedResult}"></p></div>
-                        <div class="col-md-6"><h2 class="h6 text-secondary">Gerceklesen sonuc</h2><p id="bug-actual" th:text="${bug.actualResult}"></p></div>
-                    </div>
-                    <div th:if="${bug.resolutionNote}">
-                        <h2 class="h6 text-secondary">Cozum aciklamasi</h2><p id="bug-resolution" th:text="${bug.resolutionNote}"></p>
-                    </div>
+    <div class="detail-layout">
+        <!-- ===== Sol: hata aciklamasi + yorumlar ===== -->
+        <div>
+            <div class="panel mb-3">
+                <div class="panel-title"><i class="bi bi-file-earmark-text-fill"></i>Hata Aciklamasi</div>
+                <div class="section-label">Aciklama</div>
+                <p id="bug-description" th:text="${bug.description}"></p>
+                <div class="section-label">Hata adimlari</div>
+                <p id="bug-steps" style="white-space: pre-line" th:text="${bug.stepsToReproduce}"></p>
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="info-box"><div class="section-label"><i class="bi bi-check2-circle text-success"></i> Beklenen sonuc</div><div id="bug-expected" th:text="${bug.expectedResult}"></div></div></div>
+                    <div class="col-md-6"><div class="info-box"><div class="section-label"><i class="bi bi-x-circle text-danger"></i> Gerceklesen sonuc</div><div id="bug-actual" th:text="${bug.actualResult}"></div></div></div>
                 </div>
+                <div th:if="${bug.resolutionNote}" class="info-box ok mt-3">
+                    <div class="section-label"><i class="bi bi-wrench-adjustable text-success"></i> Cozum aciklamasi</div>
+                    <div id="bug-resolution" th:text="${bug.resolutionNote}"></div>
+                </div>
+            </div>
 
-                <div class="panel">
-                    <h2 class="h6 mb-3">Yorumlar</h2>
-                    <ul class="list-group mb-3" id="comment-list">
-                        <li class="list-group-item" th:each="c : ${comments}" th:id="'comment-' + ${c.id}">
+            <div class="panel">
+                <div class="panel-title"><i class="bi bi-chat-dots-fill"></i>Yorumlar <span class="badge rounded-pill text-bg-light" th:text="${comments.size()}">0</span></div>
+                <ul class="timeline mb-3" id="comment-list">
+                    <li th:each="c : ${comments}" th:id="'comment-' + ${c.id}">
+                        <span class="avatar" th:text="${#strings.substring(c.author.username, 0, 1)}">a</span>
+                        <div class="meta">
                             <strong th:text="${c.author.username}">kullanici</strong>
-                            <small class="text-secondary" th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
-                            <div th:text="${c.content}">yorum</div>
-                        </li>
-                        <li class="list-group-item text-secondary" th:if="${comments.isEmpty()}">Henuz yorum yok.</li>
-                    </ul>
-                    <form th:action="@{/bugs/{id}/comments(id=${bug.id})}" method="post" id="comment-form">
-                        <textarea name="content" id="comment-content" class="form-control mb-2" rows="2" required></textarea>
-                        <button type="submit" id="comment-submit" class="btn btn-outline-primary btn-sm">Yorum Ekle</button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="panel mb-3">
-                    <h2 class="h6 mb-3">Islemler</h2>
-                    <form sec:authorize="hasRole('DEVELOPER')" th:if="${bug.status.name() == 'OPEN'}"
-                          th:action="@{/bugs/{id}/assign(id=${bug.id})}" method="post" class="mb-3">
-                        <button type="submit" id="assign-me-button" class="btn btn-success w-100">Uzerime al</button>
-                    </form>
-
-                    <form th:unless="${allowedStatuses.isEmpty()}" th:action="@{/bugs/{id}/status(id=${bug.id})}"
-                          method="post" id="status-form" class="mb-3">
-                        <label for="status-select" class="form-label small">Yeni durum</label>
-                        <select name="status" id="status-select" class="form-select mb-2">
-                            <option th:each="s : ${allowedStatuses}" th:value="${s}" th:text="${s}"></option>
-                        </select>
-                        <textarea name="note" id="status-note" class="form-control mb-2" rows="2"
-                                  placeholder="Not (RESOLVED icin cozum aciklamasi zorunlu)"></textarea>
-                        <button type="submit" id="status-submit" class="btn btn-primary w-100">Durumu Guncelle</button>
-                    </form>
-                    <p th:if="${allowedStatuses.isEmpty()}" id="no-actions" class="text-secondary small">
-                        Bu hata icin yapabileceginiz durum degisikligi yok.</p>
-
-                    <form sec:authorize="hasAnyRole('DEVELOPER','ADMIN')" th:if="${bug.status.name() != 'CLOSED'}"
-                          th:action="@{/bugs/{id}/severity(id=${bug.id})}" method="post" id="severity-form">
-                        <label for="severity-select" class="form-label small">Onem derecesi</label>
-                        <select name="severity" id="severity-select" class="form-select mb-2">
-                            <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == bug.severity}"></option>
-                        </select>
-                        <button type="submit" id="severity-submit" class="btn btn-outline-secondary w-100">Onem Guncelle</button>
-                    </form>
-                </div>
-
-                <div class="panel">
-                    <h2 class="h6 mb-3">Durum gecmisi</h2>
-                    <ul class="list-unstyled mb-0" id="history-list">
-                        <li class="mb-3 small" th:each="h : ${history}">
-                            <span th:if="${h.fromStatus != null}" th:replace="~{fragments/layout :: st(${h.fromStatus})}"></span>
-                            <span th:if="${h.fromStatus != null}">&rarr;</span>
-                            <span th:replace="~{fragments/layout :: st(${h.toStatus})}"></span>
-                            <div class="text-secondary mt-1" th:text="${h.changedBy.username} + ', ' + ${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')}"></div>
-                            <div th:if="${h.note}" th:text="${h.note}"></div>
-                        </li>
-                    </ul>
-                </div>
+                            <span th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                        </div>
+                        <div class="bubble" th:text="${c.content}">yorum</div>
+                    </li>
+                    <li class="empty" th:if="${comments.isEmpty()}">Henuz yorum yok.</li>
+                </ul>
+                <form th:action="@{/bugs/{id}/comments(id=${bug.id})}" method="post" id="comment-form">
+                    <textarea name="content" id="comment-content" class="form-control mb-2" rows="3"
+                              placeholder="Yorumunuzu yazin..." required></textarea>
+                    <button type="submit" id="comment-submit" class="btn btn-primary btn-sm"><i class="bi bi-send-fill me-1"></i>Yorum Ekle</button>
+                </form>
             </div>
         </div>
-    </main>
-</div>
+
+        <!-- ===== Sag panel: durum, onem, bilgiler, islemler, gecmis ===== -->
+        <aside class="panel">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="section-label mb-0">Durum</span>
+                <span id="bug-status" th:replace="~{fragments/layout :: st(${bug.status})}"></span>
+            </div>
+
+            <div class="sev-box" th:classappend="'sev-box-' + ${bug.severity}">
+                <div><div class="small" style="opacity:.85">Onem derecesi</div><div class="big" th:text="${bug.severity}">HIGH</div></div>
+                <i class="bi bi-shield-fill-exclamation" style="font-size:2rem;opacity:.85"></i>
+            </div>
+
+            <dl class="kv mb-3">
+                <dt>Proje</dt><dd th:text="${bug.project.name}">Proje</dd>
+                <dt>Raporlayan</dt><dd class="user-chip"><span class="avatar sm" th:text="${#strings.substring(bug.reporter.username, 0, 1)}">t</span><span id="bug-reporter" th:text="${bug.reporter.username}">tester</span></dd>
+                <dt>Atanan</dt><dd class="user-chip"><span class="avatar sm" th:if="${bug.assignee != null}" th:text="${#strings.substring(bug.assignee.username, 0, 1)}">d</span><span id="bug-assignee" th:text="${bug.assignee != null ? bug.assignee.username : '-'}">-</span></dd>
+                <dt>Olusturulma</dt><dd th:text="${#temporals.format(bug.createdAt, 'dd.MM.yyyy HH:mm')}">-</dd>
+            </dl>
+            <hr>
+
+            <div class="panel-title"><i class="bi bi-lightning-charge-fill"></i>Islemler</div>
+            <form sec:authorize="hasRole('DEVELOPER')" th:if="${bug.status.name() == 'OPEN'}"
+                  th:action="@{/bugs/{id}/assign(id=${bug.id})}" method="post" class="mb-3">
+                <button type="submit" id="assign-me-button" class="btn btn-primary w-100"><i class="bi bi-person-check-fill me-1"></i>Uzerime al</button>
+            </form>
+
+            <form th:unless="${allowedStatuses.isEmpty()}" th:action="@{/bugs/{id}/status(id=${bug.id})}"
+                  method="post" id="status-form" class="mb-3">
+                <label for="status-select" class="form-label">Yeni durum</label>
+                <select name="status" id="status-select" class="form-select mb-2">
+                    <option th:each="s : ${allowedStatuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+                <textarea name="note" id="status-note" class="form-control mb-2" rows="2"
+                          placeholder="Not (RESOLVED icin cozum aciklamasi zorunlu)"></textarea>
+                <button type="submit" id="status-submit" class="btn btn-primary w-100">Durumu Guncelle</button>
+            </form>
+            <p th:if="${allowedStatuses.isEmpty()}" id="no-actions" class="text-secondary small">
+                Bu hata icin yapabileceginiz durum degisikligi yok.</p>
+
+            <form sec:authorize="hasAnyRole('DEVELOPER','ADMIN')" th:if="${bug.status.name() != 'CLOSED'}"
+                  th:action="@{/bugs/{id}/severity(id=${bug.id})}" method="post" id="severity-form" class="mb-3">
+                <label for="severity-select" class="form-label">Onem derecesi</label>
+                <select name="severity" id="severity-select" class="form-select mb-2">
+                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == bug.severity}"></option>
+                </select>
+                <button type="submit" id="severity-submit" class="btn btn-outline-primary w-100">Onem Guncelle</button>
+            </form>
+            <hr>
+
+            <div class="panel-title"><i class="bi bi-signpost-split-fill"></i>Durum gecmisi</div>
+            <ul class="history" id="history-list">
+                <li th:each="h : ${history}">
+                    <th:block th:if="${h.fromStatus != null}">
+                        <span th:replace="~{fragments/layout :: st(${h.fromStatus})}"></span> <i class="bi bi-arrow-right text-secondary"></i>
+                    </th:block>
+                    <span th:replace="~{fragments/layout :: st(${h.toStatus})}"></span>
+                    <div class="text-secondary mt-1" th:text="${h.changedBy.username} + ', ' + ${#temporals.format(h.changedAt, 'dd.MM.yyyy HH:mm')}"></div>
+                    <div th:if="${h.note}" th:text="${h.note}"></div>
+                </li>
+            </ul>
+        </aside>
+    </div>
+</main>
 </body>
 </html>

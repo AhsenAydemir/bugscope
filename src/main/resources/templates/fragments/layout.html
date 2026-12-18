@@ -4,37 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | BugScope'">BugScope</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
 <body>
-<!-- Sol menu. active: o an acik olan sayfa -->
-<aside th:fragment="sidebar(active)" class="sidebar">
-    <a class="brand" id="nav-home" th:href="@{/}">Bug<span>Scope</span></a>
-    <div class="section">GENEL</div>
-    <nav class="nav flex-column">
-        <a class="nav-link" id="nav-dashboard" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}">Dashboard</a>
-        <a class="nav-link" id="nav-bugs" th:classappend="${active == 'bugs'} ? 'active'" th:href="@{/bugs}"
-           th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarim' : 'Hatalar'">Hatalar</a>
-        <a class="nav-link" id="nav-projects" th:classappend="${active == 'projects'} ? 'active'" th:href="@{/projects}">Projeler</a>
+<!-- Logo: gradyan kare icinde bocek ikonu -->
+<span th:fragment="logo" class="logo"><i class="bi bi-bug-fill"></i></span>
+
+<!-- Ust menu. active: o an acik olan sayfa -->
+<header th:fragment="topbar(active)" class="topbar">
+    <a class="brand" id="nav-home" th:href="@{/}">
+        <span th:replace="~{fragments/layout :: logo}"></span>
+        <div>Bug<span>Scope</span></div>
+    </a>
+    <nav class="menu">
+        <a id="nav-dashboard" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+        <a id="nav-bugs" th:classappend="${active == 'bugs'} ? 'active'" th:href="@{/bugs}"><i class="bi bi-bug"></i><span
+           th:text="${#authorization.expression('hasRole(''TESTER'')')} ? 'Raporlarim' : 'Hatalar'">Hatalar</span></a>
+        <a id="nav-projects" th:classappend="${active == 'projects'} ? 'active'" th:href="@{/projects}"><i class="bi bi-kanban"></i>Projeler</a>
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <a id="nav-admin-users" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}"><i class="bi bi-people"></i>Kullanicilar</a>
+            <a id="nav-admin-projects" th:classappend="${active == 'admin-projects'} ? 'active'" th:href="@{/admin/projects}"><i class="bi bi-gear"></i>Proje Yonetimi</a>
+        </th:block>
     </nav>
-    <div sec:authorize="hasRole('ADMIN')">
-        <div class="section">YONETIM</div>
-        <nav class="nav flex-column">
-            <a class="nav-link" id="nav-admin-users" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">Kullanicilar</a>
-            <a class="nav-link" id="nav-admin-projects" th:classappend="${active == 'admin-projects'} ? 'active'" th:href="@{/admin/projects}">Proje Yonetimi</a>
-        </nav>
-    </div>
-    <div class="user-box panel p-2">
-        <div class="small text-secondary">Giris yapan</div>
-        <div class="d-flex justify-content-between align-items-center">
+    <div class="user">
+        <span class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1)}">A</span>
+        <div class="lh-sm">
             <strong id="nav-username" sec:authentication="name">kullanici</strong>
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" id="logout-button" class="btn btn-outline-light btn-sm">Cikis</button>
-            </form>
+            <div class="role-tag">
+                <span sec:authorize="hasRole('ADMIN')">Admin</span>
+                <span sec:authorize="hasRole('DEVELOPER')">Developer</span>
+                <span sec:authorize="hasRole('TESTER')">Tester</span>
+            </div>
         </div>
+        <form th:action="@{/logout}" method="post" class="ms-2">
+            <button type="submit" id="logout-button" class="btn-logout"><i class="bi bi-box-arrow-right"></i> Cikis</button>
+        </form>
     </div>
-</aside>
+</header>
 
 <!-- Tekrar kullanilan rozetler -->
 <span th:fragment="sev(s)" class="sev" th:classappend="'sev-' + ${s}" th:text="${s}">HIGH</span>

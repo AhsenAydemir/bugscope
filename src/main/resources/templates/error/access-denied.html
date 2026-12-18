@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Yetkisiz')}"></head>
 <body>
 <div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <header th:replace="~{fragments/layout :: topbar('')}"></header>
     <main class="content">
         <div class="alert alert-danger" id="access-denied-message">
             Bu islem icin yetkiniz yok. <span th:if="${message}" th:text="${message}"></span>

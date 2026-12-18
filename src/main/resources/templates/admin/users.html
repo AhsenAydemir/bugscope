@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Kullanicilar')}"></head>
 <body>
 <div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <header th:replace="~{fragments/layout :: topbar('users')}"></header>
     <main class="content">
-        <h1 class="h4 mb-3">Kullanici Yonetimi</h1>
-        <div class="panel p-0">
+        <h1 class="page-title mb-3">Kullanici Yonetimi</h1>
+        <div class="panel p-0 overflow-hidden">
             <table class="table align-middle mb-0" id="user-table">
                 <thead><tr><th class="ps-3">Kullanici</th><th>E-posta</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
                 <tbody>

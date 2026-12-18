@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Giris')}"></head>
 <body>
-<div class="auth-box panel">
-    <h1 class="h3 text-center mb-1">Bug<span style="color:#7c8cff">Scope</span></h1>
+<div class="auth-page"><div class="auth-box panel p-4">
+    <h1 class="auth-brand mb-1"><svg th:replace="~{fragments/layout :: logo}"></svg><div>Bug<span>Scope</span></div></h1>
     <p class="text-center text-secondary mb-4">Find It. Fix It. Verify It.</p>
     <div th:if="${param.error}" id="login-error" class="alert alert-danger">Kullanici adi veya sifre hatali.</div>
     <div th:if="${param.logout}" id="logout-message" class="alert alert-info">Cikis yapildi.</div>
@@ -17,9 +17,9 @@
             <label for="password" class="form-label">Sifre</label>
             <input type="password" id="password" name="password" class="form-control" required>
         </div>
-        <button type="submit" id="login-button" class="btn btn-primary w-100">Giris Yap</button>
+        <button type="submit" id="login-button" class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right me-1"></i>Giris Yap</button>
     </form>
     <p class="mt-3 text-center mb-0"><a id="register-link" th:href="@{/register}">Hesabin yok mu? Kayit ol</a></p>
-</div>
+</div></div>
 </body>
 </html>

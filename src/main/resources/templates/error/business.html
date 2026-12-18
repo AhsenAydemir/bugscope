@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Hata')}"></head>
 <body>
 <div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('')}"></aside>
+    <header th:replace="~{fragments/layout :: topbar('')}"></header>
     <main class="content">
         <div class="alert alert-warning" id="error-message" th:text="${message}">Islem yapilamadi.</div>
         <a href="javascript:history.back()" id="go-back" class="btn btn-secondary">Geri don</a>

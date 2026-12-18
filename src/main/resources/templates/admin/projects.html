@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Proje Yonetimi')}"></head>
 <body>
 <div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('admin-projects')}"></aside>
+    <header th:replace="~{fragments/layout :: topbar('admin-projects')}"></header>
     <main class="content">
-        <h1 class="h4 mb-3">Proje Yonetimi</h1>
+        <h1 class="page-title mb-3">Proje Yonetimi</h1>
         <div th:if="${errorMessage}" id="project-error" class="alert alert-danger" th:text="${errorMessage}"></div>
 
         <form th:action="@{/admin/projects}" th:object="${form}" method="post" id="project-form" class="panel row g-2 mx-0 mb-4">

@@ -1,87 +1,102 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" data-bs-theme="dark">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body>
-<div class="app">
-    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
-    <main class="content">
-        <h1 class="h4 mb-1">Dashboard</h1>
-        <p class="text-secondary" th:switch="${currentUser.role.name()}">
-            <span th:case="'ADMIN'">Tum sistemin hata istatistikleri</span>
-            <span th:case="'DEVELOPER'">Uye oldugunuz projelerin hata istatistikleri</span>
-            <span th:case="*">Kendi hata raporlarinizin istatistikleri</span>
+<header th:replace="~{fragments/layout :: topbar('dashboard')}"></header>
+<main class="content">
+    <!-- Karsilama bandi -->
+    <div class="hero">
+        <h1 th:text="'Merhaba, ' + ${currentUser.username} + ' 👋'">Merhaba</h1>
+        <p th:switch="${currentUser.role.name()}">
+            <span th:case="'ADMIN'">Tum sistemin hata istatistikleri burada.</span>
+            <span th:case="'DEVELOPER'">Uye oldugunuz projelerin hata istatistikleri burada.</span>
+            <span th:case="*">Kendi hata raporlarinizin durumu burada.</span>
         </p>
-
-        <!-- Istatistik kartlari -->
-        <div class="row g-3 mb-3">
-            <div class="col-md"><div class="panel stat-card"><div class="label">Toplam hata</div>
-                <div class="value" id="stat-total" th:text="${stats.total}">0</div></div></div>
-            <div class="col-md"><div class="panel stat-card"><div class="label">Acik hata</div>
-                <div class="value text-info" id="stat-open" th:text="${stats.open}">0</div></div></div>
-            <div class="col-md"><div class="panel stat-card"><div class="label">Dogrulama bekleyen</div>
-                <div class="value" style="color:#4fd1c5" id="stat-waiting" th:text="${stats.waitingVerification}">0</div></div></div>
-            <div class="col-md"><div class="panel stat-card"><div class="label">Dogrulanmis</div>
-                <div class="value text-success" id="stat-verified" th:text="${stats.verified}">0</div></div></div>
-            <div class="col-md"><div class="panel stat-card"><div class="label">Aktif kritik</div>
-                <div class="value text-danger" id="stat-critical" th:text="${stats.critical}">0</div></div></div>
+        <div class="d-flex gap-2 position-relative" style="z-index:1">
+            <a th:href="@{/bugs}" class="btn btn-light"><i class="bi bi-search me-1"></i>Hatalari incele</a>
+            <a th:href="@{/projects}" class="btn btn-ghost"><i class="bi bi-kanban me-1"></i>Projeler</a>
         </div>
+    </div>
 
-        <div class="row g-3 mb-3">
-            <!-- Onem derecesine gore -->
-            <div class="col-lg-4"><div class="panel h-100" id="severity-distribution">
-                <h2 class="h6 mb-3">Onem derecesine gore</h2>
-                <div th:each="e : ${stats.bySeverity}" class="mb-2">
-                    <div class="d-flex justify-content-between small">
-                        <span th:replace="~{fragments/layout :: sev(${e.key})}"></span>
-                        <span th:id="'sev-count-' + ${e.key}" th:text="${e.value}">0</span>
-                    </div>
-                    <div class="bar mt-1"><div th:classappend="'bg-' + ${e.key}" th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
-                </div>
-            </div></div>
-            <!-- Projelere gore -->
-            <div class="col-lg-4"><div class="panel h-100" id="project-distribution">
-                <h2 class="h6 mb-3">Projelere gore</h2>
-                <p class="text-secondary small" th:if="${stats.byProject.isEmpty()}">Kayit yok.</p>
-                <div th:each="e : ${stats.byProject}" class="mb-2">
-                    <div class="d-flex justify-content-between small"><span th:text="${e.key}">Proje</span><span th:text="${e.value}">0</span></div>
-                    <div class="bar mt-1"><div th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
-                </div>
-            </div></div>
-            <!-- Developer performansi -->
-            <div class="col-lg-4" sec:authorize="hasAnyRole('ADMIN','DEVELOPER')"><div class="panel h-100" id="developer-performance">
-                <h2 class="h6 mb-3">Developer cozum performansi</h2>
-                <p class="text-secondary small" th:if="${stats.developers.isEmpty()}">Henuz atanmis hata yok.</p>
-                <div th:each="d : ${stats.developers}" class="mb-2">
-                    <div class="d-flex justify-content-between small">
-                        <span th:text="${d.username}">dev</span>
-                        <span th:text="${d.resolved} + ' / ' + ${d.assigned} + ' (%' + ${d.rate()} + ')'">0/0</span>
-                    </div>
-                    <div class="bar mt-1"><div style="background:#5ee08a" th:style="'background:#5ee08a;width:' + ${d.rate()} + '%'"></div></div>
-                </div>
-            </div></div>
-        </div>
+    <!-- Istatistik kartlari -->
+    <div class="row g-3 mb-4">
+        <div class="col-md"><div class="panel stat-card">
+            <span class="stat-icon ic-indigo"><i class="bi bi-collection-fill"></i></span>
+            <div><div class="label">Toplam hata</div><div class="value" id="stat-total" th:text="${stats.total}">0</div></div>
+        </div></div>
+        <div class="col-md"><div class="panel stat-card">
+            <span class="stat-icon ic-blue"><i class="bi bi-exclamation-circle-fill"></i></span>
+            <div><div class="label">Acik hata</div><div class="value" id="stat-open" th:text="${stats.open}">0</div></div>
+        </div></div>
+        <div class="col-md"><div class="panel stat-card">
+            <span class="stat-icon ic-teal"><i class="bi bi-hourglass-split"></i></span>
+            <div><div class="label">Dogrulama bekleyen</div><div class="value" id="stat-waiting" th:text="${stats.waitingVerification}">0</div></div>
+        </div></div>
+        <div class="col-md"><div class="panel stat-card">
+            <span class="stat-icon ic-green"><i class="bi bi-patch-check-fill"></i></span>
+            <div><div class="label">Dogrulanmis</div><div class="value" id="stat-verified" th:text="${stats.verified}">0</div></div>
+        </div></div>
+        <div class="col-md"><div class="panel stat-card">
+            <span class="stat-icon ic-rose"><i class="bi bi-fire"></i></span>
+            <div><div class="label">Aktif kritik</div><div class="value" id="stat-critical" th:text="${stats.critical}">0</div></div>
+        </div></div>
+    </div>
 
-        <!-- Son hatalar -->
-        <div class="panel">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 class="h6 mb-0">Son hata kayitlari</h2>
-                <a th:href="@{/bugs}" id="all-bugs-link" class="small">Tumunu gor</a>
+    <div class="row g-3 mb-4">
+        <!-- Onem derecesine gore -->
+        <div class="col-lg-4"><div class="panel h-100" id="severity-distribution">
+            <div class="panel-title"><i class="bi bi-bar-chart-fill"></i>Onem derecesine gore</div>
+            <div th:each="e : ${stats.bySeverity}" class="mb-3">
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span th:replace="~{fragments/layout :: sev(${e.key})}"></span>
+                    <strong th:id="'sev-count-' + ${e.key}" th:text="${e.value}">0</strong>
+                </div>
+                <div class="bar"><div th:classappend="'bg-' + ${e.key}" th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
             </div>
-            <table class="table table-hover align-middle mb-0" id="recent-bugs">
-                <thead><tr><th>Onem</th><th>Baslik</th><th>Proje</th><th>Durum</th><th>Tarih</th></tr></thead>
-                <tbody>
-                <tr th:each="b : ${stats.recent}">
-                    <td><span th:replace="~{fragments/layout :: sev(${b.severity})}"></span></td>
-                    <td><a th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">baslik</a></td>
-                    <td th:text="${b.project.name}">proje</td>
-                    <td><span th:replace="~{fragments/layout :: st(${b.status})}"></span></td>
-                    <td class="text-secondary small" th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy')}"></td>
-                </tr>
-                <tr th:if="${stats.recent.isEmpty()}"><td colspan="5" class="text-secondary">Kayit yok.</td></tr>
-                </tbody>
-            </table>
+        </div></div>
+        <!-- Projelere gore -->
+        <div class="col-lg-4"><div class="panel h-100" id="project-distribution">
+            <div class="panel-title"><i class="bi bi-kanban-fill"></i>Projelere gore</div>
+            <p class="text-secondary small" th:if="${stats.byProject.isEmpty()}">Kayit yok.</p>
+            <div th:each="e : ${stats.byProject}" class="mb-3">
+                <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold" th:text="${e.key}">Proje</span><strong th:text="${e.value}">0</strong></div>
+                <div class="bar"><div th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
+            </div>
+        </div></div>
+        <!-- Developer performansi -->
+        <div class="col-lg-4" sec:authorize="hasAnyRole('ADMIN','DEVELOPER')"><div class="panel h-100" id="developer-performance">
+            <div class="panel-title"><i class="bi bi-trophy-fill"></i>Developer cozum performansi</div>
+            <p class="text-secondary small" th:if="${stats.developers.isEmpty()}">Henuz atanmis hata yok.</p>
+            <div th:each="d : ${stats.developers}" class="mb-3">
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="user-chip"><span class="avatar sm" th:text="${#strings.substring(d.username, 0, 1)}">d</span><span class="fw-semibold" th:text="${d.username}">dev</span></span>
+                    <span th:text="${d.resolved} + ' / ' + ${d.assigned} + ' (%' + ${d.rate()} + ')'">0/0</span>
+                </div>
+                <div class="bar"><div class="bg-GREEN" th:style="'width:' + ${d.rate()} + '%'"></div></div>
+            </div>
+        </div></div>
+    </div>
+
+    <!-- Son hatalar -->
+    <div class="panel p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center px-4 pt-3 pb-2">
+            <div class="panel-title mb-0"><i class="bi bi-clock-history"></i>Son hata kayitlari</div>
+            <a th:href="@{/bugs}" id="all-bugs-link" class="small fw-semibold text-decoration-none">Tumunu gor <i class="bi bi-arrow-right"></i></a>
         </div>
-    </main>
-</div>
+        <table class="table table-hover align-middle mb-0" id="recent-bugs">
+            <thead><tr><th class="ps-4">Onem</th><th>Baslik</th><th>Proje</th><th>Durum</th><th>Tarih</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${stats.recent}">
+                <td class="ps-4"><span th:replace="~{fragments/layout :: sev(${b.severity})}"></span></td>
+                <td><a th:href="@{/bugs/{id}(id=${b.id})}" th:text="${b.title}">baslik</a></td>
+                <td th:text="${b.project.name}">proje</td>
+                <td><span th:replace="~{fragments/layout :: st(${b.status})}"></span></td>
+                <td class="text-secondary small" th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy')}"></td>
+            </tr>
+            <tr th:if="${stats.recent.isEmpty()}"><td colspan="5" class="ps-4 text-secondary">Kayit yok.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
 </body>
 </html>
