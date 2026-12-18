@@ -99,6 +99,12 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Selenium: E2E (uctan uca) testler icin gercek tarayiciyi yonetir. Surumu Spring Boot belirler. -->
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -155,5 +161,37 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<!--
+		E2E (Selenium) testleri ayri calisir:  mvn verify -Pe2e
+		- unit testler (surefire) atlanir
+		- failsafe sadece *E2E siniflarini calistirir (integration testler *IT haric tutulur)
+		Normal "mvn verify" E2E testlerini calistirmaz.
+	-->
+	<profiles>
+		<profile>
+			<id>e2e</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<skip>true</skip>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-failsafe-plugin</artifactId>
+						<configuration>
+							<includes>
+								<include>**/*E2E.java</include>
+							</includes>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>
