@@ -12,13 +12,12 @@
             </div>
         </div>
         <div class="panel">
-            <table class="table align-middle" id="user-table">
-                <thead><tr><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Hesap durumu</th><th></th></tr></thead>
+            <div class="table-scroll"><table class="table align-middle" id="user-table">
+                <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Hesap durumu</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="u : ${users}" th:id="'user-row-' + ${u.id}">
                     <td><span class="user-chip"><span class="avatar" th:text="${#strings.substring(u.username, 0, 1)}">k</span>
-                        <span><strong th:text="${u.username}">kullanici</strong><span class="d-block small text-secondary" th:text="${u.fullName}"></span></span></span></td>
-                    <td th:text="${u.email}">e-posta</td>
+                        <span><strong th:text="${u.username}">kullanici</strong><span class="d-block small text-secondary" th:text="${u.fullName} + ' · ' + ${u.email}"></span></span></span></td>
                     <td>
                         <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-2">
                             <select name="role" class="form-select form-select-sm" style="width: 150px;" th:id="'role-select-' + ${u.id}">
@@ -38,7 +37,7 @@
                     </td>
                 </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
     </main>
 </div>

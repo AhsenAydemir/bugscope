@@ -38,7 +38,7 @@
                     </form>
                 </div>
             </div>
-            <table class="table align-middle">
+            <div class="table-scroll"><table class="table align-middle">
                 <thead><tr><th>Üye</th><th>Rol</th><th></th></tr></thead>
                 <tbody>
                 <tr th:each="m : ${p.members}">
@@ -53,7 +53,7 @@
                 </tr>
                 <tr th:if="${p.members.isEmpty()}"><td colspan="3" class="text-secondary">Bu projenin üyesi yok.</td></tr>
                 </tbody>
-            </table>
+            </table></div>
             <form th:action="@{/admin/projects/{id}/members(id=${p.id})}" method="post" class="d-flex gap-2 px-3 py-2 border-top" style="background:#fafbfc">
                 <select name="userId" class="form-select form-select-sm" th:id="'member-select-' + ${p.id}" style="max-width: 300px;">
                     <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username} + ' (' + ${u.role} + ')'"></option>

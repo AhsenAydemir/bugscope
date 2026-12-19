@@ -33,10 +33,27 @@
         </div>
 
         <div class="row g-3 mb-4">
+            <!-- Durumlar -->
+            <div class="col-lg-6"><div class="panel h-100" id="status-distribution">
+                <div class="panel-head"><h2>Durumlar</h2></div>
+                <div class="table-scroll"><table class="table">
+                    <thead><tr><th>Durum</th><th class="num">Adet</th><th style="width:40%">Pay</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${stats.byStatus}">
+                        <td><span th:replace="~{fragments/layout :: st(${e.key})}"></span></td>
+                        <td class="num" th:text="${e.value}">0</td>
+                        <td><div class="share"><div class="track"><div class="fill" th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
+                            <span class="pct" th:text="'%' + ${stats.percent(e.value)}">%0</span></div></td>
+                    </tr>
+                    </tbody>
+                </table></div>
+            </div></div>
+
+            <div class="col-lg-6">
             <!-- Onem dereceleri -->
-            <div class="col-lg-4"><div class="panel h-100" id="severity-distribution">
+            <div class="panel mb-3" id="severity-distribution">
                 <div class="panel-head"><h2>Önem Dereceleri</h2></div>
-                <table class="table">
+                <div class="table-scroll"><table class="table">
                     <thead><tr><th>Önem derecesi</th><th class="num">Adet</th><th style="width:40%">Pay</th></tr></thead>
                     <tbody>
                     <tr th:each="e : ${stats.bySeverity}">
@@ -46,13 +63,13 @@
                             <span class="pct" th:text="'%' + ${stats.percent(e.value)}">%0</span></div></td>
                     </tr>
                     </tbody>
-                </table>
-            </div></div>
+                </table></div>
+            </div>
 
             <!-- Projeler -->
-            <div class="col-lg-4"><div class="panel h-100" id="project-distribution">
+            <div class="panel" id="project-distribution">
                 <div class="panel-head"><h2>Projeler</h2><a th:href="@{/projects}" class="small">Tümü</a></div>
-                <table class="table">
+                <div class="table-scroll"><table class="table">
                     <thead><tr><th>Proje</th><th class="num">Hata</th><th style="width:40%">Pay</th></tr></thead>
                     <tbody>
                     <tr th:each="e : ${stats.byProject}">
@@ -63,33 +80,17 @@
                     </tr>
                     <tr th:if="${stats.byProject.isEmpty()}"><td colspan="3" class="text-secondary">Kayıt yok.</td></tr>
                     </tbody>
-                </table>
-            </div></div>
-
-            <!-- Gelistirici performansi -->
-            <div class="col-lg-4" sec:authorize="hasAnyRole('ADMIN','DEVELOPER')"><div class="panel h-100" id="developer-performance">
-                <div class="panel-head"><h2>Geliştirici Performansı</h2></div>
-                <table class="table align-middle">
-                    <thead><tr><th>Geliştirici</th><th class="num">Atanan</th><th class="num">Çözülen</th><th class="num">Oran</th></tr></thead>
-                    <tbody>
-                    <tr th:each="d : ${stats.developers}">
-                        <td><span class="user-chip"><span class="avatar sm" th:text="${#strings.substring(d.username, 0, 1)}">d</span><span th:text="${d.username}">dev</span></span></td>
-                        <td class="num" th:text="${d.assigned}">0</td>
-                        <td class="num" th:text="${d.resolved}">0</td>
-                        <td class="num fw-semibold" th:text="'%' + ${d.rate()}">%0</td>
-                    </tr>
-                    <tr th:if="${stats.developers.isEmpty()}"><td colspan="4" class="text-secondary">Henüz atanmış hata yok.</td></tr>
-                    </tbody>
-                </table>
-            </div></div>
+                </table></div>
+            </div>
+            </div>
         </div>
 
-        <div class="row g-3">
+        <div class="row g-3 mb-4">
             <!-- Son hata kayitlari -->
-            <div class="col-xl-8"><div class="panel h-100">
+            <div class="col-12"><div class="panel h-100">
                 <div class="panel-head"><h2>Son Hata Kayıtları</h2>
                     <a th:href="@{/bugs}" id="all-bugs-link" class="small">Tümünü gör</a></div>
-                <table class="table table-hover align-middle" id="recent-bugs">
+                <div class="table-scroll"><table class="table table-hover align-middle" id="recent-bugs">
                     <thead><tr><th>No</th><th>Başlık</th><th>Proje</th><th>Önem</th><th>Durum</th><th>Tarih</th></tr></thead>
                     <tbody>
                     <tr th:each="b : ${stats.recent}">
@@ -102,25 +103,26 @@
                     </tr>
                     <tr th:if="${stats.recent.isEmpty()}"><td colspan="6" class="text-secondary">Kayıt yok.</td></tr>
                     </tbody>
-                </table>
-            </div></div>
-
-            <!-- Durumlar -->
-            <div class="col-xl-4"><div class="panel h-100" id="status-distribution">
-                <div class="panel-head"><h2>Durumlar</h2></div>
-                <table class="table">
-                    <thead><tr><th>Durum</th><th class="num">Adet</th><th style="width:40%">Pay</th></tr></thead>
-                    <tbody>
-                    <tr th:each="e : ${stats.byStatus}">
-                        <td><span th:replace="~{fragments/layout :: st(${e.key})}"></span></td>
-                        <td class="num" th:text="${e.value}">0</td>
-                        <td><div class="share"><div class="track"><div class="fill" th:style="'width:' + ${stats.percent(e.value)} + '%'"></div></div>
-                            <span class="pct" th:text="'%' + ${stats.percent(e.value)}">%0</span></div></td>
-                    </tr>
-                    </tbody>
-                </table>
+                </table></div>
             </div></div>
         </div>
+
+            <!-- Gelistirici performansi -->
+            <div class="panel" sec:authorize="hasAnyRole('ADMIN','DEVELOPER')" id="developer-performance">
+                <div class="panel-head"><h2>Geliştirici Performansı</h2></div>
+                <div class="table-scroll"><table class="table align-middle">
+                    <thead><tr><th>Geliştirici</th><th class="num">Atanan</th><th class="num">Çözülen</th><th class="num">Oran</th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${stats.developers}">
+                        <td><span class="user-chip"><span class="avatar sm" th:text="${#strings.substring(d.username, 0, 1)}">d</span><span th:text="${d.username}">dev</span></span></td>
+                        <td class="num" th:text="${d.assigned}">0</td>
+                        <td class="num" th:text="${d.resolved}">0</td>
+                        <td class="num fw-semibold" th:text="'%' + ${d.rate()}">%0</td>
+                    </tr>
+                    <tr th:if="${stats.developers.isEmpty()}"><td colspan="4" class="text-secondary">Henüz atanmış hata yok.</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
     </main>
 </div>
 </body>
