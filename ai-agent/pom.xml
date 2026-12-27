@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!--
+		AI Agent, BugScope'tan AYRI kucuk bir Maven projesidir:
+		ana projenin kodu derlenmese bile agent calisabilir (hata analizi icin gerekli).
+
+		Test modu   : mvnw -f ai-agent/pom.xml test exec:java -Dexec.args=test
+		Analiz modu : mvnw -f ai-agent/pom.xml compile exec:java -Dexec.args=analiz
+	-->
+	<groupId>com.bugscope</groupId>
+	<artifactId>bugscope-ai-agent</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+
+	<properties>
+		<maven.compiler.release>21</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+	</properties>
+
+	<dependencies>
+		<!-- JSON okuma/yazma (Gemini ile JSON konusulur). Ana projedeki surumle ayni. -->
+		<dependency>
+			<groupId>tools.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>3.1.8</version>
+		</dependency>
+		<!-- Tarayici otomasyonu. E2E testlerindeki surumle ayni. -->
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-java</artifactId>
+			<version>4.51.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>6.1.3</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.14.1</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.5.4</version>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<version>3.8.0</version>
+				<configuration>
+					<mainClass>com.bugscope.agent.Main</mainClass>
+					<systemProperties>
+						<!-- Komut nereden calistirilirsa calistirilsin agent klasoru bilinsin -->
+						<systemProperty>
+							<key>agent.klasoru</key>
+							<value>${project.basedir}</value>
+						</systemProperty>
+					</systemProperties>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

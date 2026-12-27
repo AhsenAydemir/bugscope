@@ -11,7 +11,22 @@
 //   2) Manage Jenkins > Credentials > (global) > Add Credentials:
 //        Kind: Secret text   ID: bugscope-db-password
 //        Secret: PostgreSQL sifresi
+//   3) Ayni yerden bir tane daha:
+//        Kind: Secret text   ID: gemini-api-key
+//        Secret: Google AI Studio'dan alinan API anahtari
 // =====================================================================
+
+// Unit, Integration veya E2E asamasi kalirsa calisir: AI Agent kalan testleri ve
+// loglari okuyup olasi nedeni rapora yazar. Build yine kirmizi kalir, sonuc degismez.
+def hataAnalizi() {
+    // Analiz calisamasa bile (ornegin internet yok) asil hata gorunmeye devam etsin
+    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+        withCredentials([string(credentialsId: 'gemini-api-key', variable: 'GEMINI_API_KEY')]) {
+            bat 'mvnw.cmd -B -ntp -f ai-agent/pom.xml compile exec:java -Dexec.args=analiz'
+        }
+        archiveArtifacts artifacts: 'ai-agent/target/ai-rapor/*', allowEmptyArchive: true
+    }
+}
 
 pipeline {
     // Pipeline Jenkins'in kurulu oldugu bilgisayarda (Windows) calisir
@@ -59,6 +74,9 @@ pipeline {
                 always {
                     junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: true
                 }
+                failure {
+                    hataAnalizi()
+                }
             }
         }
 
@@ -71,6 +89,9 @@ pipeline {
             post {
                 always {
                     junit testResults: 'target/failsafe-reports/TEST-*IT.xml', allowEmptyResults: true
+                }
+                failure {
+                    hataAnalizi()
                 }
             }
         }
@@ -85,14 +106,36 @@ pipeline {
                 always {
                     junit testResults: 'target/failsafe-reports/TEST-*E2E.xml', allowEmptyResults: true
                 }
+                failure {
+                    hataAnalizi()
+                }
             }
         }
 
-        // 5) AI AGENT TEST: LLM tabanli ajan burada calisacak.
-        //    Ajan henuz yazilmadi; yazilinca bu asamanin icine eklenecek.
+        // 5) AI AGENT TEST: yapay zeka (Gemini) eksik testleri bulur, en fazla 3 yeni senaryo yazar;
+        //    agent bunlari 8083 portunda acilan gecici uygulamada, gercek tarayicida dener.
+        //    Yesil: senaryolar gecti.  Kirmizi: bir kural bozuk, deploy yapilmaz.
+        //    Sari : Gemini'ye ulasilamadi, yerine yedek senaryolar calisti ve gecti.
         stage('AI Agent Test') {
+            options {
+                timeout(time: 12, unit: 'MINUTES')
+            }
             steps {
-                echo 'AI Agent asamasi: ajan henuz eklenmedi, bu asama simdilik atlaniyor.'
+                withCredentials([string(credentialsId: 'gemini-api-key', variable: 'GEMINI_API_KEY')]) {
+                    // Once agent'in kendi unit testleri, sonra agent calisir
+                    bat 'mvnw.cmd -B -ntp -f ai-agent/pom.xml test exec:java -Dexec.args=test'
+                }
+                script {
+                    if (readFile('ai-agent/target/ai-rapor/sonuc.txt').trim() == 'UYARI') {
+                        unstable('Yapay zekaya ulasilamadi, yedek senaryolar calisti ve gecti.')
+                    }
+                }
+            }
+            post {
+                // Rapor: build sayfasinda "Build Artifacts" altindaki ai-rapor.html
+                always {
+                    archiveArtifacts artifacts: 'ai-agent/target/ai-rapor/*', allowEmptyArchive: true
+                }
             }
         }
 
@@ -163,6 +206,9 @@ pipeline {
     post {
         success {
             echo 'Pipeline BASARILI: tum testler gecti, uygulama http://localhost:8082 adresinde calisiyor.'
+        }
+        unstable {
+            echo 'Pipeline UYARI ile bitti: uygulama yayinda, ama AI Agent yedek senaryolarla calisti (raporu kontrol et).'
         }
         failure {
             echo 'Pipeline BASARISIZ: hangi asamanin kirmizi oldugunu ve Test Result raporunu kontrol et.'

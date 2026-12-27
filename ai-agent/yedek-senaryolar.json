@@ -1,0 +1,41 @@
+[
+  {
+    "kural": "K9",
+    "baslik": "Aynı isimde ikinci proje oluşturulamaz",
+    "neden": "Aynı isimli projeler karışıklığa yol açar.",
+    "adimlar": [
+      {"islem": "GIRIS", "hedef": "", "deger": "admin"},
+      {"islem": "SAYFA_AC", "hedef": "", "deger": "/admin/projects"},
+      {"islem": "YAZ", "hedef": "project-name-input", "deger": "Demo Web Uygulamasi"},
+      {"islem": "TIKLA", "hedef": "project-submit", "deger": ""},
+      {"islem": "METIN_ICERIR", "hedef": "project-error", "deger": "zaten var"}
+    ]
+  },
+  {
+    "kural": "K6",
+    "baslik": "Pasif yapılan kullanıcı giriş yapamaz",
+    "neden": "Hesabı kapatılan kişi sisteme girmemelidir.",
+    "adimlar": [
+      {"islem": "GIRIS", "hedef": "", "deger": "admin"},
+      {"islem": "SAYFA_AC", "hedef": "", "deger": "/admin/users"},
+      {"islem": "TIKLA", "hedef": "toggle-active-3", "deger": ""},
+      {"islem": "METIN_ICERIR", "hedef": "user-active-3", "deger": "Pasif"},
+      {"islem": "CIKIS", "hedef": "", "deger": ""},
+      {"islem": "GIRIS", "hedef": "", "deger": "tester"},
+      {"islem": "GORUNUR", "hedef": "login-error", "deger": ""}
+    ]
+  },
+  {
+    "kural": "K24",
+    "baslik": "Reddedilen hatanın durumu artık değiştirilemez",
+    "neden": "Reddedilen kaydın süreci bitmiştir.",
+    "adimlar": [
+      {"islem": "GIRIS", "hedef": "", "deger": "developer"},
+      {"islem": "SAYFA_AC", "hedef": "", "deger": "/bugs/1"},
+      {"islem": "SEC", "hedef": "status-select", "deger": "REJECTED"},
+      {"islem": "TIKLA", "hedef": "status-submit", "deger": ""},
+      {"islem": "METIN_ICERIR", "hedef": "bug-status-text", "deger": "REJECTED"},
+      {"islem": "GORUNMEZ", "hedef": "status-form", "deger": ""}
+    ]
+  }
+]
