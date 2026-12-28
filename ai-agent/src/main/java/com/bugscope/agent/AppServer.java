@@ -20,15 +20,18 @@ import java.util.stream.Stream;
 class AppServer implements AutoCloseable {
 
     private static final Duration START_TIMEOUT = Duration.ofSeconds(120);
+    /** Bos port ararken en fazla bu kadar port denenir. */
+    private static final int PORT_TRIES = 30;
 
     private final Path jar;
-    private final int port;
+    private int port;
     private final Path logFile;
     private Process process;
 
-    AppServer(Path projectDir, int port, Path logFile) throws IOException {
+    /** @param firstPort bos port aramaya buradan baslanir (agent.properties, uygulama.port) */
+    AppServer(Path projectDir, int firstPort, Path logFile) throws IOException {
         this.jar = findJar(projectDir.resolve("target"));
-        this.port = port;
+        this.port = firstPort;
         this.logFile = logFile;
         Runtime.getRuntime().addShutdownHook(new Thread(this::close)); // agent durursa uygulama acik kalmasin
     }
@@ -52,7 +55,8 @@ class AppServer implements AutoCloseable {
     /** Uygulama aciksa kapatir, temiz veriyle yeniden acar. */
     void restart() throws IOException, InterruptedException {
         close();
-        checkPortIsFree();
+        // Windows, kapanan uygulamanin portunu hemen bosaltmayabilir. Bekleyip ayni portu denemek yerine siradaki bos porta gecilir.
+        port = findFreePort(process == null ? port : port + 1);
         ProcessBuilder builder = new ProcessBuilder(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx384m", "-jar", jar.toString(),
@@ -67,13 +71,17 @@ class AppServer implements AutoCloseable {
         waitUntilReady();
     }
 
-    private void checkPortIsFree() throws IOException {
-        try (ServerSocket socket = new ServerSocket()) {
-            socket.setReuseAddress(true);
-            socket.bind(new InetSocketAddress(port));
-        } catch (IOException e) {
-            throw new IOException(port + " portu başka bir program tarafından kullanılıyor.");
+    /** Verilen porttan yukari dogru ilk bos portu bulur. */
+    static int findFreePort(int first) throws IOException {
+        for (int candidate = first; candidate < first + PORT_TRIES; candidate++) {
+            try (ServerSocket socket = new ServerSocket()) {
+                socket.bind(new InetSocketAddress(candidate));
+                return candidate;
+            } catch (IOException e) {
+                // dolu, siradakine bak
+            }
         }
+        throw new IOException(first + " ile " + (first + PORT_TRIES - 1) + " arasında boş port bulunamadı.");
     }
 
     private void waitUntilReady() throws IOException, InterruptedException {

@@ -113,7 +113,7 @@ pipeline {
         }
 
         // 5) AI AGENT TEST: yapay zeka (Gemini) eksik testleri bulur, en fazla 3 yeni senaryo yazar;
-        //    agent bunlari 8083 portunda acilan gecici uygulamada, gercek tarayicida dener.
+        //    agent bunlari 8083 ve sonrasindaki bos bir portta acilan gecici uygulamada, gercek tarayicida dener.
         //    Yesil: senaryolar gecti.  Kirmizi: bir kural bozuk, deploy yapilmaz.
         //    Sari : Gemini'ye ulasilamadi, yerine yedek senaryolar calisti ve gecti.
         stage('AI Agent Test') {
