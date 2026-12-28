@@ -82,9 +82,10 @@ pipeline {
 
         // 3) INTEGRATION TEST: MockMvc + H2 veritabani (*IT siniflari, failsafe)
         //    Kod bir onceki asamada derlendi, burada sadece *IT testleri kosar.
+        //    jacoco:prepare-agent: bu testlerin de kapsami olculsun (oteki asamalarda kendiliginden acilir)
         stage('Integration Test') {
             steps {
-                bat 'mvnw.cmd -B failsafe:integration-test failsafe:verify'
+                bat 'mvnw.cmd -B jacoco:prepare-agent failsafe:integration-test failsafe:verify'
             }
             post {
                 always {
@@ -105,6 +106,9 @@ pipeline {
             post {
                 always {
                     junit testResults: 'target/failsafe-reports/TEST-*E2E.xml', allowEmptyResults: true
+                    // JaCoCo test kapsami raporu (unit + integration + E2E birlikte):
+                    // build sayfasinda "Build Artifacts" altinda target/site/jacoco/index.html
+                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
                 }
                 failure {
                     hataAnalizi()
