@@ -31,6 +31,11 @@ public record RunResult(Status status, int failedStep, String message, String pa
         return new RunResult(status, failedStep, message, pageState, png);
     }
 
+    /** Senaryonun kendisi yanlissa kalan kontrol, kural hakkinda bir sey soylemez. */
+    public RunResult asStepError() {
+        return new RunResult(Status.STEP_ERROR, failedStep, message, pageState, screenshot);
+    }
+
     public boolean isPassed() {
         return status == Status.PASSED;
     }

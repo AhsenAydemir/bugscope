@@ -24,10 +24,12 @@ class ScenarioRunner {
 
     private final AppServer app;
     private final Map<String, String> users;
+    private final Preconditions preconditions;
 
-    ScenarioRunner(AppServer app, Map<String, String> users) {
+    ScenarioRunner(AppServer app, Map<String, String> users, Preconditions preconditions) {
         this.app = app;
         this.users = users;
+        this.preconditions = preconditions;
     }
 
     /** Uygulamayi temiz veriyle acar, senaryoyu calistirir. */
@@ -41,17 +43,23 @@ class ScenarioRunner {
             throw new IllegalStateException("Uygulama açılırken bekleme kesildi", e);
         }
         try (Browser browser = new Browser(app.url())) {
-            RunResult result = runSteps(browser, scenario.steps());
+            RunResult result = runSteps(browser, scenario);
             return result.withScreenshot(browser.screenshot());
         }
     }
 
-    private RunResult runSteps(Browser browser, List<Step> steps) {
+    private RunResult runSteps(Browser browser, Scenario scenario) {
+        List<Step> steps = scenario.steps();
         for (int i = 0; i < steps.size(); i++) {
             Step step = steps.get(i);
             try {
                 if (step.action().isCheck()) {
                     if (!waitUntil(() -> check(browser, step))) {
+                        if (preconditions.isPreparation(scenario, i)) {
+                            // Hata kuralin istedigi duruma gelmemis: kural hic denenmedi, bozuk sayilmaz
+                            return new RunResult(RunResult.Status.STEP_ERROR, i + 1,
+                                    "Hazırlık tamamlanmadı, hata " + step.value() + " durumunda değil", browser.describePage());
+                        }
                         return new RunResult(RunResult.Status.CHECK_FAILED, i + 1,
                                 "Beklenen olmadı: " + step.describe(), browser.describePage());
                     }

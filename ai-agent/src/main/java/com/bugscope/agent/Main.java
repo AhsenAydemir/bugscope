@@ -42,7 +42,7 @@ public class Main {
                 }
             };
             List<Scenario> backup = ScenarioPlanner.readBackupScenarios(config.agentDir().resolve("yedek-senaryolar.json"));
-            TestReport result = new TestAgent(brain, new ScenarioRunner(app, config.users())::run, backup).run();
+            TestReport result = new TestAgent(brain, new ScenarioRunner(app, config.users(), planner.preconditions())::run, backup).run();
             report.writeTestReport(result);
             Console.print("AI AGENT SONUCU: " + result.outcome() + ". Rapor: ai-rapor.html");
             return result.outcome() == TestReport.Outcome.KALDI ? 1 : 0;

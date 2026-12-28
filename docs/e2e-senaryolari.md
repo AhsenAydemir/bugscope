@@ -81,7 +81,7 @@ Toplam: **14 senaryo, 6 test sınıfı, 14 test metodu** (her senaryo bir teste 
   3. Developer not alanını **boş bırakarak** "RESOLVED" seçer ve "Durumu Güncelle"ye basar.
 - **Beklenen sonuç:** "RESOLVED için çözüm açıklaması zorunludur" uyarısı çıkar. Hatanın durumu `IN_PROGRESS` olarak kalır.
 
-### Senaryo 2.3 – Reddedilen hatanın durumu kilitlenir (kural K24)
+### Senaryo 2.3 – Reddedilen hatanın durumu kilitlenir (kural K24 ve K29)
 - **Test:** `BugLifecycleE2E.developerHatayiReddederVeReddedilenHataninDurumuArtikDegistirilemez`
 - **Adımlar:**
   1. Tester yeni bir hata açar.

@@ -85,6 +85,16 @@ class TestAgentTest {
     }
 
     @Test
+    void yanlisVeDuzeltilemeyenSenaryoKuraliBozukSaydirmaz() {
+        evaluation = new Evaluation(true, "hata kapali degildi", "LOW", List.of());
+
+        TestReport report = run(CHECK_FAILED, PASSED); // PASSED: yerine calisan yedek senaryo
+
+        assertEquals(Verdict.INCONCLUSIVE, report.results().getFirst().verdict());
+        assertEquals(Outcome.UYARI, report.outcome());
+    }
+
+    @Test
     void kontrolSadeceBirKezKaldiysaBirDahaDenenir() {
         assertEquals(Outcome.GECTI, run(STEP_ERROR, CHECK_FAILED, PASSED).outcome());
     }
@@ -118,5 +128,24 @@ class TestAgentTest {
     void hicbirSenaryodanSonucAlinamazsaYedeklerCalisir() {
         assertEquals(Outcome.UYARI, run(STEP_ERROR, STEP_ERROR, PASSED).outcome());
         assertEquals(BACKUP, executed.getLast());
+    }
+
+    @Test
+    void birSenaryoDenenemezseSari() {
+        TestAgent.Brain brain = new TestAgent.Brain() {
+            @Override
+            public Plan plan() {
+                return new Plan(List.of(), List.of(SCENARIO, BACKUP), List.of());
+            }
+
+            @Override
+            public Map<Integer, Evaluation> evaluate(Map<Integer, Scenario> failed, Map<Integer, RunResult> results) {
+                return Map.of();
+            }
+        };
+
+        TestReport report = new TestAgent(brain, s -> s == SCENARIO ? PASSED : STEP_ERROR, List.of()).run();
+
+        assertEquals(Outcome.UYARI, report.outcome());
     }
 }

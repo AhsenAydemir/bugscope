@@ -9,7 +9,7 @@ public record TestReport(Outcome outcome, String warning, List<Gap> gaps,
     public enum Outcome {
         /** Yesil: deploy'a gecilir. */
         GECTI,
-        /** Sari: yapay zeka calisamadi ama yedek senaryolar gecti, deploy'a gecilir. */
+        /** Sari: bozuk kural yok ama yapay zeka calisamadi ya da bir senaryo sonuc vermedi. Deploy'a gecilir. */
         UYARI,
         /** Kirmizi: pipeline durur. */
         KALDI

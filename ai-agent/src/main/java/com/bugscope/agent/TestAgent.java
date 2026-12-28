@@ -49,6 +49,11 @@ class TestAgent {
             // Hic senaryo yok ya da hicbiri sonuc vermedi: asama testsiz gecilmesin
             return runBackup("Yapay zekânın senaryolarından sonuç alınamadı", plan.gaps(), results, plan.rejected());
         }
+        if (results.stream().anyMatch(r -> r.verdict() == Verdict.INCONCLUSIVE)) {
+            // Denenemeyen kural yesilin icinde kaybolmasin
+            return new TestReport(Outcome.UYARI, "Bazı senaryolardan sonuç alınamadı, o kurallar denenmedi.",
+                    plan.gaps(), results, plan.rejected());
+        }
         return new TestReport(Outcome.GECTI, "", plan.gaps(), results, plan.rejected());
     }
 
@@ -97,6 +102,10 @@ class TestAgent {
     }
 
     private ScenarioResult retry(int no, Scenario scenario, RunResult first, Evaluation evaluation) {
+        if (evaluation != null && evaluation.scenarioWrong() && evaluation.fixedSteps().isEmpty()) {
+            // Senaryo yanlis yazilmis ve duzeltilemedi: ayni yanlisi tekrar deneyip "kural bozuk" deme
+            return ScenarioResult.afterRetry(scenario, first, evaluation, scenario, first.asStepError());
+        }
         Scenario next = evaluation != null && evaluation.scenarioWrong()
                 ? scenario.withSteps(evaluation.fixedSteps()) : scenario;
         RunResult second = runOnce(no, next);

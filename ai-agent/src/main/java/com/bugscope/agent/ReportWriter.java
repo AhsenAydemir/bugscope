@@ -91,7 +91,7 @@ class ReportWriter {
         switch (report.outcome()) {
             case GECTI -> appendHero(html, "gecti", "Geçti", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
                     "Yapay zekânın yazdığı yeni senaryolar uygulamada denendi.", image, "");
-            case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir", "Yedek senaryolar geçti",
+            case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
                     report.warning(), image, "");
             case KALDI -> {
                 if (shown < 0) {
@@ -153,7 +153,7 @@ class ReportWriter {
             case PASSED -> "İlk denemede tamamlandı.";
             case PASSED_ON_RETRY -> "İkinci denemede tamamlandı.";
             case RULE_BROKEN -> "Tekrar denendi, yine kaldı.";
-            case INCONCLUSIVE -> "Adımlar yapılamadı, kural denenemedi.";
+            case INCONCLUSIVE -> "Senaryo kuralı deneyemedi, kural hakkında karar verilmedi.";
         };
         html.append("<li class=\"").append(tileCss(r.verdict())).append("\"><a href=\"#test-").append(index + 1).append("\">");
         if (r.last().screenshot().length > 0) {
@@ -195,7 +195,7 @@ class ReportWriter {
             appendSteps(html, "Adımlar", s.steps(), r.first());
         } else {
             appendSteps(html, "İlk deneme", s.steps(), r.first());
-            appendSteps(html, r.evaluation() != null && r.evaluation().scenarioWrong()
+            appendSteps(html, r.evaluation() != null && !r.evaluation().fixedSteps().isEmpty()
                     ? "Son deneme (adımları yapay zekâ düzeltti)" : "Son deneme", r.lastSteps(), r.second());
         }
         html.append("</div>\n");

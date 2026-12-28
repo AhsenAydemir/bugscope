@@ -48,11 +48,12 @@ class ScenarioPlanner {
             {"type":"object","properties":{
               "degerlendirmeler":{"type":"array","items":{"type":"object",
                 "properties":{"senaryoNo":{"type":"integer"},
+                  "kosul":{"type":"string"},
                   "karar":{"type":"string","enum":["SENARYO_HATALI","UYGULAMA_HATALI"]},
                   "aciklama":{"type":"string"},
                   "onem":{"type":"string","enum":["CRITICAL","HIGH","MEDIUM","LOW"]},
                   "duzeltilmisAdimlar":%s},
-                "required":["senaryoNo","karar","aciklama","onem","duzeltilmisAdimlar"]}}},
+                "required":["senaryoNo","kosul","karar","aciklama","onem","duzeltilmisAdimlar"]}}},
              "required":["degerlendirmeler"]}""".formatted(STEPS_SCHEMA);
 
     private static final String STEP_GUIDE = """
@@ -69,11 +70,18 @@ class ScenarioPlanner {
             - SECENEK_VAR / SECENEK_YOK: hedef listede value değeri "deger" olan seçenek var mı / yok mu kontrol eder.
             Kullanılmayan hedef veya deger boş metin olmalı. Her senaryo en az bir kontrolle bitmeli.
             Hatanın güncel durumu, gizli bug-status-text elemanında OPEN gibi İngilizce yazar; METIN_ICERIR ile kontrol et.
+            Ekrandaki Türkçe durum adlarını karıştırma: Çözüldü = RESOLVED, Kapalı = CLOSED. Çözülmüş hata kapalı hata değildir.
+            Kuralda [ön koşul: DURUM] yazıyorsa sırayla:
+              1. Hatayı izin verilen geçişlerle o duruma getir (demo hatalar başka durumda olabilir, haritadaki bug-status-text değerine bak).
+              2. METIN_ICERIR ile bug-status-text içinde DURUM yazdığını kontrol et.
+              3. Ancak ondan sonra kuralı dene ve sonucu ayrı bir kontrolle bitir.
+            Bu kontrol yoksa senaryo kabul edilmez.
             """;
 
     private final GeminiClient gemini;
     private final Path projectDir;
     private final String rules;
+    private final Preconditions preconditions;
     private final ScenarioValidator validator;
     private final int maxScenarios;
 
@@ -81,8 +89,13 @@ class ScenarioPlanner {
         this.gemini = gemini;
         this.projectDir = config.projectDir();
         this.rules = Files.readString(config.agentDir().resolve("kurallar.md"), StandardCharsets.UTF_8);
-        this.validator = new ScenarioValidator(ruleIds(rules), config.users().keySet());
+        this.preconditions = new Preconditions(rules);
+        this.validator = new ScenarioValidator(ruleIds(rules), config.users().keySet(), preconditions);
         this.maxScenarios = config.maxScenarios();
+    }
+
+    Preconditions preconditions() {
+        return preconditions;
     }
 
     static Set<String> ruleIds(String rules) {
@@ -112,7 +125,7 @@ class ScenarioPlanner {
                 - Bir kuralın engellediği işlemi denerken arayüzde o buton hiç yoksa, yokluğunu GORUNMEZ veya SECENEK_YOK ile kontrol et.
                 - "(zorunlu)" yazan alan boşken tarayıcı formu göndermez, sunucudan mesaj gelmez.
                 - Demo veriler ve sunucu mesajları Türkçe harf içermeyebilir (ör. "Uygulamasi"). Mesajın tam metnini bilmiyorsan mesaj elemanını GORUNUR ile kontrol et.
-                - Metinleri Türkçe, kısa ve sade yaz. Kural alanına sadece numarayı yaz (ör. K9).
+                - baslik, neden ve aciklama metinlerini kısa, sade ve doğru Türkçe yaz; ç, ğ, ı, ö, ş, ü harflerini mutlaka kullan (ör. "Kapalı hatanın önem derecesi değiştirilemez"). Kural alanına sadece numarayı yaz (ör. K9).
 
                 # KURALLAR
                 %s
@@ -160,8 +173,9 @@ class ScenarioPlanner {
         });
         String prompt = """
                 BugScope uygulamasında denenen aşağıdaki test senaryoları başarısız oldu. Her biri için karar ver:
-                - SENARYO_HATALI: adım, id veya beklenen metin yanlış yazılmış. duzeltilmisAdimlar alanına senaryonun düzeltilmiş TAM adım listesini yaz.
-                - UYGULAMA_HATALI: uygulama kurala uymuyor. duzeltilmisAdimlar boş liste olsun.
+                Karardan önce kosul alanına yaz: kural hangi durumda, rolde veya veriyle geçerli, sayfada gerçekte ne görünüyor?
+                - SENARYO_HATALI: adım, id veya beklenen metin yanlış yazılmış ya da sayfa kuralın geçerli olduğu durumda değil (ör. kural CLOSED hata için, sayfadaki hata RESOLVED). duzeltilmisAdimlar alanına senaryonun düzeltilmiş TAM adım listesini yaz.
+                - UYGULAMA_HATALI: kuralın koşulu sayfada sağlanmış ama uygulama kurala uymuyor. duzeltilmisAdimlar boş liste olsun.
 
                 ÖNEMLİ: Kuralı değiştirme. Uygulama kurala aykırı davranıyorsa bunu doğru kabul edip senaryoyu ona uydurma.
                 aciklama: ne beklendi, ne oldu, olası neden. En fazla 3 kısa ve sade Türkçe cümle.
@@ -184,9 +198,10 @@ class ScenarioPlanner {
                 continue;
             }
             List<Step> fixed = readSteps(n.path("duzeltilmisAdimlar")).orElse(List.of());
-            boolean usable = "SENARYO_HATALI".equals(text(n, "karar"))
+            boolean scenarioWrong = "SENARYO_HATALI".equals(text(n, "karar"));
+            boolean usable = scenarioWrong
                     && validator.findProblem(original.withSteps(fixed)).isEmpty();
-            evaluations.put(no, new Evaluation(usable, text(n, "aciklama"), text(n, "onem"), usable ? fixed : List.of()));
+            evaluations.put(no, new Evaluation(scenarioWrong, text(n, "aciklama"), text(n, "onem"), usable ? fixed : List.of()));
         }
         return evaluations;
     }

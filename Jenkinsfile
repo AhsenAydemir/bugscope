@@ -115,7 +115,7 @@ pipeline {
         // 5) AI AGENT TEST: yapay zeka (Gemini) eksik testleri bulur, en fazla 3 yeni senaryo yazar;
         //    agent bunlari 8083 ve sonrasindaki bos bir portta acilan gecici uygulamada, gercek tarayicida dener.
         //    Yesil: senaryolar gecti.  Kirmizi: bir kural bozuk, deploy yapilmaz.
-        //    Sari : Gemini'ye ulasilamadi, yerine yedek senaryolar calisti ve gecti.
+        //    Sari : bozuk kural yok, ama Gemini'ye ulasilamadi ya da bir senaryo sonuc vermedi.
         stage('AI Agent Test') {
             options {
                 timeout(time: 15, unit: 'MINUTES')
@@ -127,7 +127,7 @@ pipeline {
                 }
                 script {
                     if (readFile('ai-agent/target/ai-rapor/sonuc.txt').trim() == 'UYARI') {
-                        unstable('Yapay zekaya ulasilamadi, yedek senaryolar calisti ve gecti.')
+                        unstable('AI Agent bozuk kural bulmadi ama her seyi deneyemedi (raporu kontrol et).')
                     }
                 }
             }
@@ -208,7 +208,7 @@ pipeline {
             echo 'Pipeline BASARILI: tum testler gecti, uygulama http://localhost:8082 adresinde calisiyor.'
         }
         unstable {
-            echo 'Pipeline UYARI ile bitti: uygulama yayinda, ama AI Agent yedek senaryolarla calisti (raporu kontrol et).'
+            echo 'Pipeline UYARI ile bitti: uygulama yayinda, ama AI Agent her seyi deneyemedi (raporu kontrol et).'
         }
         failure {
             echo 'Pipeline BASARISIZ: hangi asamanin kirmizi oldugunu ve Test Result raporunu kontrol et.'

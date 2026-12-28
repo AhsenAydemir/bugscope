@@ -26,7 +26,7 @@
     ]
   },
   {
-    "kural": "K24",
+    "kural": "K29",
     "baslik": "Reddedilen hatanın durumu artık değiştirilemez",
     "neden": "Reddedilen kaydın süreci bitmiştir.",
     "adimlar": [

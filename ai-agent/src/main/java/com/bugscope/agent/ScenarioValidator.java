@@ -11,10 +11,12 @@ class ScenarioValidator {
 
     private final Set<String> knownRules;
     private final Collection<String> knownUsers;
+    private final Preconditions preconditions;
 
-    ScenarioValidator(Set<String> knownRules, Collection<String> knownUsers) {
+    ScenarioValidator(Set<String> knownRules, Collection<String> knownUsers, Preconditions preconditions) {
         this.knownRules = knownRules;
         this.knownUsers = knownUsers;
+        this.preconditions = preconditions;
     }
 
     /** Sorun varsa aciklamasini, yoksa bos dondurur. */
@@ -27,6 +29,10 @@ class ScenarioValidator {
         }
         if (scenario.steps().stream().noneMatch(s -> s.action().isCheck())) {
             return Optional.of("Senaryoda hiç kontrol adımı yok");
+        }
+        if (!preconditions.isVerifiedIn(scenario)) {
+            return Optional.of("Kural denenmeden önce hatanın " + preconditions.requiredStatus(scenario.rule())
+                    + " durumunda olduğu kontrol edilmemiş");
         }
         return scenario.steps().stream().map(this::findProblem).flatMap(Optional::stream).findFirst();
     }
