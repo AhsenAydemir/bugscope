@@ -33,6 +33,9 @@ import java.util.Map;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class E2ETestBase {
 
+    /** DataInitializer'in ekledigi ornek proje. */
+    protected static final String DEMO_PROJECT = "Demo Web Uygulamasi";
+
     @LocalServerPort
     private int port;
 
@@ -127,6 +130,27 @@ abstract class E2ETestBase {
     protected void logout() {
         click("logout-button");
         byId("logout-message");
+    }
+
+    /**
+     * Verilen projede yeni hata raporu acar, detay sayfasinin yolunu (/bugs/{id}) dondurur.
+     * Baslik benzersiz olmali; yoksa benzer hata uyarisi cikar ve detay sayfasi acilmaz.
+     */
+    protected String createBug(String projectName, String title, String description, String severity) {
+        open("/projects");
+        driver.findElement(By.linkText(projectName)).click();
+        click("new-bug-button");
+
+        type("bug-title", title);
+        type("bug-description", description);
+        type("bug-steps", "1. Uygulamaya gir\n2. Aciklamadaki adimlari uygula");
+        type("bug-expected", "Beklenen davranis gorulur");
+        type("bug-actual", "Aciklamadaki sorun olusur");
+        selectValue("bug-severity", severity);
+        click("bug-submit");
+
+        wait.until(ExpectedConditions.urlMatches(".*/bugs/\\d+$"));
+        return driver.getCurrentUrl().substring(url("").length());
     }
 
     /** Hata detay sayfasindaki durum (OPEN, ASSIGNED ...). Gizli span'dan okunur. */

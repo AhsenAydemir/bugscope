@@ -16,7 +16,7 @@ test, kullanıcı gibi sayfayı açar, alanlara yazar, butonlara basar ve ekrand
 | Çalıştırma | `mvnw verify -Pe2e` (sadece E2E testleri) |
 | Tarayıcıyı görerek çalıştırma | `mvnw verify -Pe2e -De2e.headless=false` |
 
-Toplam: **11 senaryo, 4 test sınıfı, 11 test metodu** (her senaryo bir teste karşılık gelir).
+Toplam: **14 senaryo, 6 test sınıfı, 14 test metodu** (her senaryo bir teste karşılık gelir).
 
 ---
 
@@ -81,6 +81,14 @@ Toplam: **11 senaryo, 4 test sınıfı, 11 test metodu** (her senaryo bir teste 
   3. Developer not alanını **boş bırakarak** "RESOLVED" seçer ve "Durumu Güncelle"ye basar.
 - **Beklenen sonuç:** "RESOLVED için çözüm açıklaması zorunludur" uyarısı çıkar. Hatanın durumu `IN_PROGRESS` olarak kalır.
 
+### Senaryo 2.3 – Reddedilen hatanın durumu kilitlenir (kural K24)
+- **Test:** `BugLifecycleE2E.developerHatayiReddederVeReddedilenHataninDurumuArtikDegistirilemez`
+- **Adımlar:**
+  1. Tester yeni bir hata açar.
+  2. Developer hatayı üzerine alır, sonra açıklama yazıp durumu "REJECTED" yapar.
+  3. Admin aynı hatayı açar.
+- **Beklenen sonuç:** Durum `REJECTED` olur, reddetme açıklaması durum geçmişinde görünür. Durum değiştirme formu hem developer hem admin için kaybolur, yerine "durum değişikliği yok" yazısı çıkar.
+
 ---
 
 ## 3. Hata raporu formu (`SimilarBugE2E`)
@@ -129,6 +137,29 @@ Toplam: **11 senaryo, 4 test sınıfı, 11 test metodu** (her senaryo bir teste 
 
 ---
 
+## 5. Yorumlar (`CommentE2E`)
+
+### Senaryo 5.1 – Hataya yorum ekleme (kural K28)
+- **Test:** `CommentE2E.eklenenYorumHataSayfasindaYazarininAdiylaGorunur`
+- **Adımlar:**
+  1. Developer giriş yapar, demo hatalardan birini açar, yorum yazıp "Yorumu Gönder"e basar. Çıkış yapar.
+  2. Hatayı raporlayan tester aynı hatayı açar ve cevap olarak kendi yorumunu yazar.
+- **Beklenen sonuç:** Her yorum hata sayfasındaki listede kendi yazarının adıyla (`developer`, `tester`) görünür. Tester, developer'ın yorumunu da görür.
+
+---
+
+## 6. Hata listesini filtreleme (`BugFilterE2E`)
+
+### Senaryo 6.1 – Metin, proje, durum ve önem derecesine göre filtreleme (kural K17)
+- **Test:** `BugFilterE2E.hataListesiMetinProjeDurumVeOnemDerecesineGoreFiltrelenir`
+- **Adımlar:**
+  1. Admin ikinci bir proje oluşturur ve içine bir hata açar (durum OPEN, önem LOW).
+  2. Hata listesini sırayla metne, projeye, duruma ve önem derecesine göre filtreler.
+  3. Son olarak proje ve önem derecesi filtrelerini birlikte kullanır.
+- **Beklenen sonuç:** Her filtrede sadece uyan hatalar listelenir, uymayanlar listeden kalkar. Hiçbir kayda uymayan filtrede "Filtreye uyan kayıt bulunamadı" yazısı çıkar.
+
+---
+
 ## Senaryo – test eşleşme özeti
 
 | No | Senaryo | Test sınıfı | Test metodu |
@@ -139,10 +170,13 @@ Toplam: **11 senaryo, 4 test sınıfı, 11 test metodu** (her senaryo bir teste 
 | 1.4 | Yeni kullanıcı kaydı | LoginE2E | yeniKullaniciKayitOlupGirisYapabilir |
 | 2.1 | Hata yaşam döngüsü (açılış → kapanış) | BugLifecycleE2E | hataAcilistanKapanisaKadarTumYasamDongusu |
 | 2.2 | Çözüm açıklamasız RESOLVED engeli | BugLifecycleE2E | developerCozumAciklamasiYazmadanResolvedYapamaz |
+| 2.3 | Reddedilen hata kilitlenir | BugLifecycleE2E | developerHatayiReddederVeReddedilenHataninDurumuArtikDegistirilemez |
 | 3.1 | Benzer hata uyarısı | SimilarBugE2E | benzerBaslikGirilinceUyariCikarVeYineDeKaydetIleKaydedilir |
 | 3.2 | Eksik form | SimilarBugE2E | eksikFormGonderilinceAlanHatalariGosterilirVeKayitOlusmaz |
 | 4.1 | Girişsiz erişim | AuthorizationE2E | girisYapmadanKorumaliSayfaAcilmazGirisSayfasinaYonlendirilir |
 | 4.2 | Tester admin sayfasına giremez | AuthorizationE2E | testerAdminSayfasinaGirinceErisimEngellenir |
 | 4.3 | Admin kullanıcı yönetimi | AuthorizationE2E | adminKullaniciYonetimiSayfasiniAcabilir |
+| 5.1 | Hataya yorum ekleme | CommentE2E | eklenenYorumHataSayfasindaYazarininAdiylaGorunur |
+| 6.1 | Hata listesini filtreleme | BugFilterE2E | hataListesiMetinProjeDurumVeOnemDerecesineGoreFiltrelenir |
 
-Son çalıştırma: 11 testin 11'i başarılı.
+Son çalıştırma: 14 testin 14'ü başarılı.

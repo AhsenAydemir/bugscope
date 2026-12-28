@@ -2,7 +2,6 @@ package com.bugscope.e2e;
 
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,8 +18,8 @@ class BugLifecycleE2E extends E2ETestBase {
     void hataAcilistanKapanisaKadarTumYasamDongusu() {
         // 1) Tester hata raporu acar
         loginSuccessfully("tester", "test123");
-        String bugPath = createBugAsTester(TITLE,
-                "Fatura detayindan PDF butonuna tiklayinca bos beyaz pencere aciliyor.");
+        String bugPath = createBug(DEMO_PROJECT, TITLE,
+                "Fatura detayindan PDF butonuna tiklayinca bos beyaz pencere aciliyor.", "HIGH");
         assertThat(byId("bug-title").getText()).endsWith(TITLE);
         assertThat(bugStatus()).isEqualTo("OPEN");
         assertThat(byId("bug-reporter").getText()).isEqualTo("tester");
@@ -60,8 +59,8 @@ class BugLifecycleE2E extends E2ETestBase {
     @Test
     void developerCozumAciklamasiYazmadanResolvedYapamaz() {
         loginSuccessfully("tester", "test123");
-        String bugPath = createBugAsTester("Ayarlar menusunde dil tercihi korunmuyor",
-                "Dil Ingilizce yapilip cikis yapilinca tekrar Turkceye donuyor.");
+        String bugPath = createBug(DEMO_PROJECT, "Ayarlar menusunde dil tercihi korunmuyor",
+                "Dil Ingilizce yapilip cikis yapilinca tekrar Turkceye donuyor.", "HIGH");
         logout();
 
         loginSuccessfully("developer", "dev123");
@@ -79,25 +78,38 @@ class BugLifecycleE2E extends E2ETestBase {
         assertThat(bugStatus()).isEqualTo("IN_PROGRESS");
     }
 
+    @Test
+    void developerHatayiReddederVeReddedilenHataninDurumuArtikDegistirilemez() {
+        loginSuccessfully("tester", "test123");
+        String bugPath = createBug(DEMO_PROJECT, "Takvimde pazar gunleri mavi gorunuyor",
+                "Haftalik takvimde pazar sutunu diger gunlerden farkli renkte.", "LOW");
+        logout();
+
+        // Developer hatayi uzerine alir, sonra reddeder -> REJECTED
+        // (Once atanir: yoksa kilit, "atanmamis hata IN_PROGRESS olamaz" kuralindan da gelebilir)
+        loginSuccessfully("developer", "dev123");
+        open(bugPath);
+        click("assign-me-button");
+        waitForStatus("ASSIGNED");
+        changeStatus("REJECTED", "Hata degil, tasarim boyle");
+        waitForStatus("REJECTED");
+        assertThat(byId("history-list").getText()).contains("Hata degil, tasarim boyle");
+        assertStatusIsLocked();
+        logout();
+
+        // En yetkili kullanici olan admin de durumu degistiremez
+        loginSuccessfully("admin", "admin123");
+        open(bugPath);
+        assertThat(bugStatus()).isEqualTo("REJECTED");
+        assertStatusIsLocked();
+    }
+
     // ---- yardimcilar ----
 
-    /** Demo projesinde yeni hata raporu acar, detay sayfasinin yolunu (/bugs/{id}) dondurur. */
-    private String createBugAsTester(String title, String description) {
-        open("/projects");
-        driver.findElement(By.linkText("Demo Web Uygulamasi")).click();
-        click("new-bug-button");
-
-        type("bug-title", title);
-        type("bug-description", description);
-        type("bug-steps", "1. Uygulamaya gir\n2. Aciklamadaki adimlari uygula");
-        type("bug-expected", "Beklenen davranis gorulur");
-        type("bug-actual", "Aciklamadaki sorun olusur");
-        selectValue("bug-severity", "HIGH");
-        click("bug-submit");
-
-        // Benzersiz baslik oldugu icin benzer hata uyarisi cikmamali, detay sayfasi acilmali
-        wait.until(ExpectedConditions.urlMatches(".*/bugs/\\d+$"));
-        return driver.getCurrentUrl().substring(url("").length());
+    /** Durum degistirme formu yoktur, yerine "degisiklik yok" yazisi gorunur. */
+    private void assertStatusIsLocked() {
+        assertThat(byId("no-actions").getText()).contains("durum değişikliği yok");
+        assertThat(exists("status-form")).isFalse();
     }
 
     private void changeStatus(String status, String note) {
