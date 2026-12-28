@@ -118,7 +118,7 @@ pipeline {
         //    Sari : bozuk kural yok, ama Gemini'ye ulasilamadi ya da bir senaryo sonuc vermedi.
         stage('AI Agent Test') {
             options {
-                timeout(time: 15, unit: 'MINUTES')
+                timeout(time: 20, unit: 'MINUTES')
             }
             steps {
                 withCredentials([string(credentialsId: 'gemini-api-key', variable: 'GEMINI_API_KEY')]) {

@@ -43,18 +43,19 @@ class TestAgent {
         List<ScenarioResult> results = runAll(plan.scenarios(), true);
 
         if (results.stream().anyMatch(r -> r.verdict() == Verdict.RULE_BROKEN)) {
-            return new TestReport(Outcome.KALDI, "", plan.gaps(), results, plan.rejected());
+            return new TestReport(Outcome.KALDI, "", plan.gaps(), results, List.of(), plan.rejected());
         }
         if (results.stream().allMatch(r -> r.verdict() == Verdict.INCONCLUSIVE)) {
             // Hic senaryo yok ya da hicbiri sonuc vermedi: asama testsiz gecilmesin
-            return runBackup("Yapay zekânın senaryolarından sonuç alınamadı", plan.gaps(), results, plan.rejected());
+            return runBackup(results.isEmpty() ? "Yapay zekâ çalıştırılabilir bir test yazamadı"
+                    : "Yapay zekânın yazdığı testler sonuç vermedi", plan.gaps(), results, plan.rejected());
         }
         if (results.stream().anyMatch(r -> r.verdict() == Verdict.INCONCLUSIVE)) {
             // Denenemeyen kural yesilin icinde kaybolmasin
-            return new TestReport(Outcome.UYARI, "Bazı senaryolardan sonuç alınamadı, o kurallar denenmedi.",
-                    plan.gaps(), results, plan.rejected());
+            return new TestReport(Outcome.UYARI, "Bozuk kural bulunmadı, ama bazı testler sonuç vermedi. O kurallar için karar verilmedi.",
+                    plan.gaps(), results, List.of(), plan.rejected());
         }
-        return new TestReport(Outcome.GECTI, "", plan.gaps(), results, plan.rejected());
+        return new TestReport(Outcome.GECTI, "", plan.gaps(), results, List.of(), plan.rejected());
     }
 
     private TestReport runBackup(String reason, List<Gap> gaps, List<ScenarioResult> earlier, List<String> rejected) {
@@ -62,10 +63,9 @@ class TestAgent {
         List<ScenarioResult> backup = runAll(backupScenarios, false);
         boolean allPassed = !backup.isEmpty() && backup.stream()
                 .allMatch(r -> r.verdict() == Verdict.PASSED || r.verdict() == Verdict.PASSED_ON_RETRY);
-        List<ScenarioResult> all = new ArrayList<>(earlier);
-        all.addAll(backup);
         return new TestReport(allPassed ? Outcome.UYARI : Outcome.KALDI,
-                reason + ". Yerine yedek senaryolar çalıştırıldı.", gaps, all, rejected);
+                reason + ". Yerine projedeki hazır testler çalıştı"
+                + (allPassed ? " ve hepsi geçti." : "."), gaps, earlier, backup, rejected);
     }
 
     private List<ScenarioResult> runAll(List<Scenario> scenarios, boolean askBrain) {

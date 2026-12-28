@@ -48,7 +48,9 @@ class ReportWriter {
     }
 
     void writeTestReport(TestReport report) {
-        List<ScenarioResult> results = report.results();
+        List<ScenarioResult> results = report.allResults();
+        List<Gap> gaps = report.gaps().stream()
+                .sorted(Comparator.comparingInt(g -> PRIORITY_ORDER.indexOf(g.priority()))).toList();
         for (int i = 0; i < results.size(); i++) {
             byte[] png = results.get(i).last().screenshot();
             if (png.length > 0) {
@@ -57,15 +59,20 @@ class ReportWriter {
         }
         StringBuilder html = new StringBuilder();
         appendOpening(html, report);
-        html.append("<main>\n<h2 id=\"testler\">Denenen testler: ").append(countText(results)).append("</h2>\n<ul class=\"sira\">\n");
-        for (int i = 0; i < results.size(); i++) {
-            appendTile(html, i, results.get(i));
+        html.append("<main id=\"testler\">\n");
+        int aiCount = report.results().size();
+        if (aiCount > 0) {
+            boolean allFromGaps = report.results().stream().allMatch(r -> gapNumber(gaps, r) > 0);
+            appendTests(html, (allFromGaps ? "Eksiklerden denenen " + aiCount + " test: " : "Yapay zekânın denediği " + aiCount + " test: ")
+                    + countText(report.results()), "", results, 0, aiCount, gaps);
         }
-        html.append("</ul>\n");
-        for (int i = 0; i < results.size(); i++) {
-            appendDetail(html, i, results.get(i));
+        if (!report.backup().isEmpty()) {
+            appendTests(html, "Hazır testler: " + countText(report.backup()),
+                    "Bunlar projede hazır duran testler. Yapay zekâ yazmadı"
+                            + (gaps.isEmpty() ? "." : ", aşağıdaki listeye göre de seçilmedi."),
+                    results, aiCount, results.size(), gaps);
         }
-        appendGaps(html, report.gaps());
+        appendGaps(html, gaps, results);
         if (!report.rejected().isEmpty()) {
             html.append("<h2>Kullanılmayan senaryolar</h2>\n<p class=\"soluk\">Yapay zekâ bunları hatalı yazdığı için çalıştırılmadı.</p>\n<ul class=\"liste\">");
             report.rejected().forEach(r -> html.append("<li>").append(esc(r)).append("</li>"));
@@ -76,9 +83,36 @@ class ReportWriter {
         write("sonuc.txt", report.outcome().name()); // Jenkinsfile bunu okuyup rengi belirler
     }
 
+    /** Bir grup testin kucuk resimleri ve (gizli) adimlari: results listesinin from..to arasi. */
+    private static void appendTests(StringBuilder html, String title, String note, List<ScenarioResult> results,
+                                    int from, int to, List<Gap> gaps) {
+        html.append("<h2>").append(title).append("</h2>\n");
+        if (!note.isEmpty()) {
+            html.append("<p class=\"soluk aciklama\">").append(note).append("</p>\n");
+        }
+        html.append("<ul class=\"sira\">\n");
+        for (int i = from; i < to; i++) {
+            appendTile(html, i, results.get(i), gapNumber(gaps, results.get(i)));
+        }
+        html.append("</ul>\n");
+        for (int i = from; i < to; i++) {
+            appendDetail(html, i, results.get(i));
+        }
+    }
+
+    /** Senaryonun denedigi eksigin listedeki sirasi (1, 2, ...); listede yoksa 0. */
+    private static int gapNumber(List<Gap> gaps, ScenarioResult result) {
+        for (int i = 0; i < gaps.size(); i++) {
+            if (gaps.get(i).rule().equals(result.scenario().rule())) {
+                return i + 1;
+            }
+        }
+        return 0;
+    }
+
     /** Sayfanin buyuk acilisi: kalan test varsa o, yoksa genel sonuc. */
     private static void appendOpening(StringBuilder html, TestReport report) {
-        List<ScenarioResult> results = report.results();
+        List<ScenarioResult> results = report.allResults();
         int shown = 0;
         if (report.outcome() == TestReport.Outcome.KALDI) {
             shown = firstWith(results, Verdict.RULE_BROKEN);
@@ -90,8 +124,10 @@ class ReportWriter {
         String image = hasImage ? imageName(shown) : "";
         switch (report.outcome()) {
             case GECTI -> appendHero(html, "gecti", "Geçti", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
-                    "Yapay zekânın yazdığı yeni senaryolar uygulamada denendi.", image, "");
-            case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
+                    "Yapay zekâ eksik testleri buldu, en önemlilerini uygulamada denedi. Hepsi doğru çalıştı.", image, "");
+            case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir",
+                    report.backup().isEmpty() ? "Bazı testler sonuç vermedi"
+                            : report.gaps().isEmpty() ? "Yapay zekâ çalışamadı" : "Yapay zekânın testleri çalışmadı",
                     report.warning(), image, "");
             case KALDI -> {
                 if (shown < 0) {
@@ -146,7 +182,7 @@ class ReportWriter {
     }
 
     /** Testin kucuk resmi. Alttaki cizgi tamamlanan adimlari gosterir; tiklaninca adimlar acilir. */
-    private static void appendTile(StringBuilder html, int index, ScenarioResult r) {
+    private static void appendTile(StringBuilder html, int index, ScenarioResult r, int gapNumber) {
         int total = r.lastSteps().size();
         int done = r.last().isPassed() ? total : r.last().failedStep() - 1;
         String note = switch (r.verdict()) {
@@ -162,6 +198,7 @@ class ReportWriter {
         html.append("<h3>").append(esc(r.scenario().title())).append("</h3><progress max=\"").append(total)
                 .append("\" value=\"").append(done).append("\"></progress></a>\n<p><b>").append(tileLabel(r.verdict()))
                 .append("</b> ").append(done).append(" / ").append(total).append(" adım</p>\n<p class=\"soluk\">")
+                .append(gapNumber > 0 ? "Listedeki " + gapNumber + ". eksik. " : "")
                 .append(note).append("</p></li>\n");
     }
 
@@ -221,16 +258,26 @@ class ReportWriter {
         html.append("</div>\n");
     }
 
-    private static void appendGaps(StringBuilder html, List<Gap> gaps) {
+    private static void appendGaps(StringBuilder html, List<Gap> gaps, List<ScenarioResult> results) {
         if (gaps.isEmpty()) {
             return;
         }
-        html.append("<h2>Eksik testler, öncelik sırasıyla</h2>\n<ol class=\"eksikler\">\n");
-        List<Gap> sorted = gaps.stream().sorted(Comparator.comparingInt(g -> PRIORITY_ORDER.indexOf(g.priority()))).toList();
-        for (int i = 0; i < sorted.size(); i++) {
-            Gap gap = sorted.get(i);
+        html.append("<h2>Eksik testler, öncelik sırasıyla</h2>\n<p class=\"soluk aciklama\">")
+                .append("Yapay zekâya göre projede bu kuralların testi yok ya da yetersiz. ")
+                .append(results.stream().noneMatch(r -> gapNumber(gaps, r) > 0) ? "Bu çalışmada hiçbiri denenmedi."
+                        : "“Denendi, geçti” yazanlarda uygulama doğru çalıştı; projeye kalıcı test eklemek yine iyi olur.")
+                .append("</p>\n<ol class=\"eksikler\">\n");
+        for (int i = 0; i < gaps.size(); i++) {
+            Gap gap = gaps.get(i);
+            int number = i + 1;
+            String mark = results.stream().filter(r -> gapNumber(gaps, r) == number).findFirst()
+                    .map(r -> "<em class=\"" + tileCss(r.verdict()) + "\">Denendi, " + switch (r.verdict()) {
+                        case PASSED, PASSED_ON_RETRY -> "geçti";
+                        case RULE_BROKEN -> "kaldı";
+                        case INCONCLUSIVE -> "sonuç vermedi";
+                    } + "</em>").orElse("<em>Denenmedi</em>");
             html.append("<li><i>").append(i + 1).append("</i><div><b>").append(esc(gap.description())).append("</b><span class=\"soluk\">Kural ")
-                    .append(esc(gap.rule())).append(", öncelik: ").append(label(gap.priority())).append("</span></div></li>\n");
+                    .append(esc(gap.rule())).append(", öncelik: ").append(label(gap.priority())).append("</span>").append(mark).append("</div></li>\n");
         }
         html.append("</ol>\n");
     }

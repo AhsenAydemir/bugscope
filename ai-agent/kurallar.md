@@ -6,6 +6,9 @@ Uygulamaya yeni bir kural eklenirse buraya da eklenmelidir.
 [ön koşul: CLOSED] yazan kural, sadece hata o durumdayken geçerlidir. Agent hatanın gerçekten
 o durumda olduğunu görmeden bu kurala "bozuk" demez.
 
+Demo verilerde kapalı hata yoktur. En kısa yol: tester ile giriş yap, /bugs/4 sayfasını aç (hata RESOLVED),
+status-select listesinden VERIFIED seçip status-submit'e tıkla, sonra aynı şekilde CLOSED seçip status-submit'e tıkla.
+
 ## Giriş ve kullanıcılar
 - K1: Yanlış şifreyle giriş yapılamaz, hata mesajı gösterilir.
 - K2: Giriş yapmadan proje, hata ve yönetim sayfaları açılamaz; giriş sayfasına yönlendirilir.

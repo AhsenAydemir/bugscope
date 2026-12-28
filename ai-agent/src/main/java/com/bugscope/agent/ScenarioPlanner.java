@@ -107,15 +107,19 @@ class ScenarioPlanner {
         return ids;
     }
 
-    /** 1. soru: hangi testler eksik, hangi yeni senaryolar denenmeli? */
+    /**
+     * 1. soru: hangi testler eksik, hangi yeni senaryolar denenmeli?
+     * Kullanilabilir senaryo az gelirse, hatalari soyleyip BIR kez daha sorar (gunluk ucretsiz sinir icin fazlasi yok).
+     */
     Plan plan(String pageMap) throws GeminiUnavailableException {
         String prompt = """
                 Sen bir yazılım test uzmanısın. BugScope adlı hata takip uygulamasını test ediyorsun.
                 Aşağıda uygulamanın kuralları, mevcut testlerin listesi ve sayfaların haritası var.
 
                 Görevin:
-                1. eksikler: Mevcut testlerin hiç kontrol etmediği veya sadece kısmen kontrol ettiği durumları bul. En fazla 6 tane yaz.
-                2. senaryolar: En önemli eksikler için TAM %d yeni senaryo yaz. Mevcut testleri tekrarlama. Her senaryo farklı bir kuralı denesin.
+                1. eksikler: Mevcut testlerin hiç kontrol etmediği veya sadece kısmen kontrol ettiği durumları bul. En fazla 6 tane yaz. Her biri farklı bir kural için olsun.
+                2. senaryolar: eksikler listesinden, önceliği en yüksek olanlar için TAM %d yeni senaryo yaz. Mevcut testleri tekrarlama. Her senaryo farklı bir kuralı denesin.
+                   Senaryoyu yarım bırakma: işlem adımlarından sonra mutlaka sonuca bakan kontrol adımı olsun.
 
                 Senaryo kuralları:
                 %s
@@ -143,21 +147,63 @@ class ScenarioPlanner {
             gaps.add(new Gap(text(n, "kural"), text(n, "aciklama"), text(n, "oncelik")));
         }
         List<Scenario> accepted = new ArrayList<>();
-        List<String> rejected = new ArrayList<>();
+        List<Rejected> rejected = new ArrayList<>();
+        readScenarios(answer, accepted, rejected);
+        if (accepted.size() < maxScenarios) {
+            Console.print("  Kullanilabilir senaryo: " + accepted.size() + " / " + maxScenarios + ". Yapay zekaya bir kez daha soruluyor...");
+            try {
+                readScenarios(gemini.ask(prompt + secondRequest(gaps, accepted, rejected), PLAN_SCHEMA), accepted, rejected);
+            } catch (GeminiUnavailableException e) {
+                Console.print("  Ikinci cevap alinamadi, eldeki senaryolarla devam: " + e.getMessage());
+            }
+        }
+        Set<String> triedRules = rulesOf(accepted);
+        return new Plan(gaps, accepted, rejected.stream().filter(r -> !triedRules.contains(r.rule()))
+                .map(r -> r.title() + ": " + r.problem()).distinct().toList());
+    }
+
+    /** Kontrolden gecemeyen senaryo ve nedeni. */
+    private record Rejected(String rule, String title, String problem, String steps) {
+    }
+
+    private String secondRequest(List<Gap> gaps, List<Scenario> accepted, List<Rejected> rejected) {
+        StringBuilder text = new StringBuilder("\n# ÖNCEKİ CEVABIN\nBu soruyu az önce cevapladın ama kullanılabilir senaryo sayısı yetersiz kaldı.\n");
+        text.append("Bulduğun eksikler:\n");
+        gaps.forEach(g -> text.append("- ").append(g.rule()).append(" (").append(g.priority()).append("): ")
+                .append(g.description()).append("\n"));
+        rejected.forEach(r -> text.append("Kabul edilmeyen senaryo ").append(r.rule()).append(" \"").append(r.title())
+                .append("\". Neden: ").append(r.problem()).append(". Adımları: ").append(r.steps()).append("\n"));
+        if (!accepted.isEmpty()) {
+            text.append("Kabul edilen kurallar, bunları tekrar yazma: ").append(String.join(", ", rulesOf(accepted))).append("\n");
+        }
+        return text.append("Şimdi yukarıdaki eksikler için TAM ").append(maxScenarios - accepted.size())
+                .append(" senaryo yaz. Kabul edilmeyenleri düzelt ya da başka bir eksiği seç. eksikler alanını boş liste bırak.\n").toString();
+    }
+
+    private static Set<String> rulesOf(List<Scenario> scenarios) {
+        Set<String> rules = new LinkedHashSet<>();
+        scenarios.forEach(s -> rules.add(s.rule()));
+        return rules;
+    }
+
+    /** Cevaptaki senaryolari kontrol eder; uygun olanlari accepted, digerlerini rejected listesine ekler. */
+    private void readScenarios(JsonNode answer, List<Scenario> accepted, List<Rejected> rejected) {
         for (JsonNode n : answer.path("senaryolar")) {
             if (accepted.size() == maxScenarios) {
                 break;
+            }
+            if (rulesOf(accepted).contains(text(n, "kural"))) {
+                continue; // ayni kural icin ikinci senaryo
             }
             Optional<Scenario> scenario = readScenario(n);
             Optional<String> problem = scenario.isEmpty() ? Optional.of("Tanınmayan işlem var")
                     : validator.findProblem(scenario.get());
             if (problem.isPresent()) {
-                rejected.add(text(n, "baslik") + ": " + problem.get());
+                rejected.add(new Rejected(text(n, "kural"), text(n, "baslik"), problem.get(), n.path("adimlar").toString()));
             } else {
                 accepted.add(scenario.get());
             }
         }
-        return new Plan(gaps, accepted, rejected);
     }
 
     /** 2. soru: senaryo kaldi; senaryo mu yanlis, uygulama mi hatali? Cevap: senaryo sirasi -> yorum. */
