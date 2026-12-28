@@ -88,7 +88,7 @@ public class Main {
     }
 
     private static GeminiClient gemini(Config config) {
-        return new GeminiClient(config.geminiUrl(), config.geminiModel(), config.geminiApiKey(),
+        return new GeminiClient(config.geminiUrl(), config.geminiModels(), config.geminiApiKey(),
                 config.geminiWaitSeconds(), config.users().values());
     }
 }

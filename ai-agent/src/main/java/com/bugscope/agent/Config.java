@@ -37,8 +37,8 @@ public class Config {
         return get("gemini.url");
     }
 
-    public String geminiModel() {
-        return get("gemini.model");
+    public List<String> geminiModels() {
+        return Stream.of(get("gemini.model").split(",")).map(String::trim).toList();
     }
 
     /** Anahtar sadece ortam degiskeninden gelir; dosyada veya kodda durmaz. */

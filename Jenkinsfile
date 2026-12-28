@@ -118,7 +118,7 @@ pipeline {
         //    Sari : Gemini'ye ulasilamadi, yerine yedek senaryolar calisti ve gecti.
         stage('AI Agent Test') {
             options {
-                timeout(time: 12, unit: 'MINUTES')
+                timeout(time: 15, unit: 'MINUTES')
             }
             steps {
                 withCredentials([string(credentialsId: 'gemini-api-key', variable: 'GEMINI_API_KEY')]) {
