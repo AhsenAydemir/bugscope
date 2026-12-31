@@ -14,6 +14,11 @@ class SummarySections {
     private static final int LOW_COVERAGE = 80;
     private static final int LONG_MESSAGE = 60;
 
+    /** Rapor deploy'dan once yazilir. Deploy bitince ReportWriter.writeDeployResult bunu digerlerinden biriyle degistirir. */
+    static final String DEPLOY_WAITING = stage("sirada kod", "Deploy", "Sırada", "bu rapordan sonra başlar");
+    static final String DEPLOY_DONE = stage("gecti kod", "Deploy", "Yayında", "uygulama açıldı ve çalışıyor");
+    static final String DEPLOY_FAILED = stage("kaldi kod", "Deploy", "Başarısız", "yeni sürüm yayına alınamadı");
+
     static String comment(Commentator.Comment comment) {
         return "<div class=\"yorum\"><h2>" + (comment.byAi() ? "Yapay zekânın genel yorumu" : "Kısa özet") + "</h2>\n<p>"
                 + ReportWriter.esc(comment.text()) + "</p></div>\n";
@@ -24,8 +29,8 @@ class SummarySections {
         html.append("<h2>Bu çalışmada ne oldu</h2>\n<ol class=\"hat\">\n");
         if (summary.commit() != null) {
             String message = summary.commit().message();
-            appendStage(html, "gecti kod", "Commit", summary.commit().id(),
-                    message.length() > LONG_MESSAGE ? message.substring(0, LONG_MESSAGE).strip() + "…" : message);
+            appendStage(html, "gecti kod", "Commit", summary.commit().id(), "Commit mesajı: "
+                    + (message.length() > LONG_MESSAGE ? message.substring(0, LONG_MESSAGE).strip() + "…" : message));
         }
         for (TestGroup group : summary.tests()) {
             boolean ok = group.failed() == 0;
@@ -36,7 +41,7 @@ class SummarySections {
         if (report.outcome() == TestReport.Outcome.KALDI) {
             appendStage(html, "sirada kod", "Deploy", "Yapılmadı", "pipeline burada durdu");
         } else {
-            appendStage(html, "sirada kod", "Deploy", "Sırada", "bu rapordan sonra başlar");
+            html.append(DEPLOY_WAITING);
         }
         html.append("</ol>\n");
         if (!summary.comparison().isEmpty()) {
@@ -58,8 +63,12 @@ class SummarySections {
     }
 
     private static void appendStage(StringBuilder html, String css, String name, String value, String note) {
-        html.append("<li class=\"").append(css).append("\"><b>").append(name).append("</b><strong>")
-                .append(ReportWriter.esc(value)).append("</strong><span class=\"soluk\">").append(ReportWriter.esc(note)).append("</span></li>\n");
+        html.append(stage(css, name, value, note));
+    }
+
+    private static String stage(String css, String name, String value, String note) {
+        return "<li class=\"" + css + "\"><b>" + name + "</b><strong>" + ReportWriter.esc(value)
+                + "</strong><span class=\"soluk\">" + ReportWriter.esc(note) + "</span></li>\n";
     }
 
     static void appendCoverage(StringBuilder html, Coverage coverage) {

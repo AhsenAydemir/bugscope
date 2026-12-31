@@ -27,6 +27,9 @@ class ReportWriter {
     /** Bundan uzun basliklar acilista daha kucuk yazilir. */
     private static final int LONG_TITLE = 55;
 
+    private static final String DEPLOY_NEXT = "Deploy aşamasına geçilir";
+    private static final String TEST_REPORT = "ai-rapor.html";
+
     private final Path dir;
 
     ReportWriter(Path dir) {
@@ -87,7 +90,7 @@ class ReportWriter {
             html.append("</ul>\n");
         }
         html.append("</main>\n");
-        writePage("ai-rapor.html", "AI Agent test raporu", html);
+        writePage(TEST_REPORT, "AI Agent test raporu", html);
         write("sonuc.txt", report.outcome().name()); // Jenkinsfile bunu okuyup rengi belirler
     }
 
@@ -118,6 +121,15 @@ class ReportWriter {
         return 0;
     }
 
+    /** Deploy bittikten sonra hazir rapordaki deploy bilgisini gunceller; baska hicbir yere dokunmaz. */
+    void writeDeployResult(boolean success) throws IOException {
+        Path file = dir.resolve(TEST_REPORT);
+        String html = Files.readString(file, StandardCharsets.UTF_8);
+        write(TEST_REPORT, html
+                .replace(SummarySections.DEPLOY_WAITING, success ? SummarySections.DEPLOY_DONE : SummarySections.DEPLOY_FAILED)
+                .replace("</b>" + DEPLOY_NEXT + "</p>", "</b>" + (success ? "Deploy tamamlandı" : "Deploy başarısız oldu") + "</p>"));
+    }
+
     /** Sayfanin buyuk acilisi: kalan test varsa o, yoksa genel sonuc. */
     private static void appendOpening(StringBuilder html, TestReport report, String commentHtml) {
         List<ScenarioResult> results = report.allResults();
@@ -131,9 +143,9 @@ class ReportWriter {
         boolean hasImage = shown >= 0 && shown < results.size() && results.get(shown).last().screenshot().length > 0;
         String image = hasImage ? imageName(shown) : "";
         switch (report.outcome()) {
-            case GECTI -> appendHero(html, "gecti", "Geçti", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
+            case GECTI -> appendHero(html, "gecti", "Geçti", DEPLOY_NEXT, "Bozuk kural bulunmadı",
                     "", image, commentHtml);
-            case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir",
+            case UYARI -> appendHero(html, "uyari", "Uyarı", DEPLOY_NEXT,
                     report.backup().isEmpty() ? "Bazı testler sonuç vermedi"
                             : report.gaps().isEmpty() ? "Yapay zekâ çalışamadı" : "Yapay zekânın testleri çalışmadı",
                     report.warning(), image, commentHtml);
@@ -332,7 +344,7 @@ class ReportWriter {
     void writeProblem(String message) {
         StringBuilder html = new StringBuilder();
         appendHero(html, "kaldi", "Kaldı", "Deploy yapılmadı", "Agent çalışamadı", message, "", "");
-        writePage("ai-rapor.html", "AI Agent test raporu", html);
+        writePage(TEST_REPORT, "AI Agent test raporu", html);
         write("sonuc.txt", TestReport.Outcome.KALDI.name());
     }
 

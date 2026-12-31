@@ -28,6 +28,16 @@ def hataAnalizi() {
     }
 }
 
+// AI raporu Deploy'dan once yazilir. Deploy bitince rapordaki Deploy kutusu guncellenir
+// (yesil veya kirmizi) ve rapor yeniden arsivlenir. sonuc: 'gecti' veya 'kaldi'
+def raporaDeployYaz(String sonuc) {
+    // Rapor guncellenemese bile build'in sonucu degismesin
+    catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+        bat "mvnw.cmd -B -ntp -f ai-agent/pom.xml compile exec:java -Dexec.args=deploy-${sonuc}"
+        archiveArtifacts artifacts: 'ai-agent/target/ai-rapor/*', allowEmptyArchive: true
+    }
+}
+
 pipeline {
     // Pipeline Jenkins'in kurulu oldugu bilgisayarda (Windows) calisir
     agent any
@@ -203,6 +213,18 @@ pipeline {
                     Write-Host "Health check BASARISIZ. Log: $env:DEPLOY_DIR\\app-error.log"
                     exit 1
                 '''
+
+                // Buraya gelindiyse uygulama gercekten acildi: raporda Deploy yesil olsun
+                raporaDeployYaz('gecti')
+            }
+            post {
+                failure {
+                    raporaDeployYaz('kaldi')
+                }
+                // Zaman asimi
+                aborted {
+                    raporaDeployYaz('kaldi')
+                }
             }
         }
     }

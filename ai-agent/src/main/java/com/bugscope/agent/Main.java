@@ -6,22 +6,30 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * AI Agent'in baslangic noktasi. Iki gorevi var:
+ * AI Agent'in baslangic noktasi. Gorevleri:
  *
  * test   : yeni senaryolar uretir, tarayicida dener, rapor yazar. Kural bozuksa cikis kodu 1 (pipeline durur).
  * analiz : onceki asamalarda kalan testleri aciklar. Build zaten kirmizidir, sonucu degistirmez.
+ * deploy-gecti / deploy-kaldi : hazir rapordaki Deploy kutusunu gunceller. Deploy asamasinin sonunda calisir.
  */
 public class Main {
 
     public static void main(String[] args) throws IOException {
         Config config = new Config(Path.of(System.getProperty("agent.klasoru", "ai-agent")));
         ReportWriter report = new ReportWriter(config.reportDir());
-        report.prepare();
         String mode = args.length == 0 ? "test" : args[0];
         switch (mode) {
-            case "test" -> System.exit(runTests(config, report));
-            case "analiz" -> analyzeFailures(config, report);
-            default -> throw new IllegalArgumentException("Bilinmeyen gorev: " + mode + " (test veya analiz olmali)");
+            case "test" -> {
+                report.prepare();
+                System.exit(runTests(config, report));
+            }
+            case "analiz" -> {
+                report.prepare();
+                analyzeFailures(config, report);
+            }
+            case "deploy-gecti" -> report.writeDeployResult(true);
+            case "deploy-kaldi" -> report.writeDeployResult(false);
+            default -> throw new IllegalArgumentException("Bilinmeyen gorev: " + mode + " (test, analiz, deploy-gecti veya deploy-kaldi olmali)");
         }
     }
 
