@@ -47,7 +47,7 @@ class ReportWriter {
         }
     }
 
-    void writeTestReport(TestReport report) {
+    void writeTestReport(TestReport report, RunSummary summary, Commentator.Comment comment) {
         List<ScenarioResult> results = report.allResults();
         List<Gap> gaps = report.gaps().stream()
                 .sorted(Comparator.comparingInt(g -> PRIORITY_ORDER.indexOf(g.priority()))).toList();
@@ -58,8 +58,14 @@ class ReportWriter {
             }
         }
         StringBuilder html = new StringBuilder();
-        appendOpening(html, report);
-        html.append("<main id=\"testler\">\n");
+        String commentHtml = SummarySections.comment(comment);
+        appendOpening(html, report, commentHtml);
+        html.append("<main>\n");
+        if (report.outcome() == TestReport.Outcome.KALDI) {
+            html.append(commentHtml); // acilista bozuk kural anlatiliyor, yorum altina gelir
+        }
+        SummarySections.appendStages(html, report, summary);
+        html.append("<div id=\"testler\">\n");
         int aiCount = report.results().size();
         if (aiCount > 0) {
             boolean allFromGaps = report.results().stream().allMatch(r -> gapNumber(gaps, r) > 0);
@@ -72,7 +78,9 @@ class ReportWriter {
                             + (gaps.isEmpty() ? "." : ", aşağıdaki listeye göre de seçilmedi."),
                     results, aiCount, results.size(), gaps);
         }
+        html.append("</div>\n");
         appendGaps(html, gaps, results);
+        SummarySections.appendCoverage(html, summary.coverage());
         if (!report.rejected().isEmpty()) {
             html.append("<h2>Kullanılmayan senaryolar</h2>\n<p class=\"soluk\">Yapay zekâ bunları hatalı yazdığı için çalıştırılmadı.</p>\n<ul class=\"liste\">");
             report.rejected().forEach(r -> html.append("<li>").append(esc(r)).append("</li>"));
@@ -111,7 +119,7 @@ class ReportWriter {
     }
 
     /** Sayfanin buyuk acilisi: kalan test varsa o, yoksa genel sonuc. */
-    private static void appendOpening(StringBuilder html, TestReport report) {
+    private static void appendOpening(StringBuilder html, TestReport report, String commentHtml) {
         List<ScenarioResult> results = report.allResults();
         int shown = 0;
         if (report.outcome() == TestReport.Outcome.KALDI) {
@@ -124,11 +132,11 @@ class ReportWriter {
         String image = hasImage ? imageName(shown) : "";
         switch (report.outcome()) {
             case GECTI -> appendHero(html, "gecti", "Geçti", "Deploy aşamasına geçilir", "Bozuk kural bulunmadı",
-                    "Yapay zekâ eksik testleri buldu, en önemlilerini uygulamada denedi. Hepsi doğru çalıştı.", image, "");
+                    "", image, commentHtml);
             case UYARI -> appendHero(html, "uyari", "Uyarı", "Deploy aşamasına geçilir",
                     report.backup().isEmpty() ? "Bazı testler sonuç vermedi"
                             : report.gaps().isEmpty() ? "Yapay zekâ çalışamadı" : "Yapay zekânın testleri çalışmadı",
-                    report.warning(), image, "");
+                    report.warning(), image, commentHtml);
             case KALDI -> {
                 if (shown < 0) {
                     appendHero(html, "kaldi", "Kaldı", "Deploy yapılmadı", "Çalışan senaryo yok", report.warning(), "", "");
@@ -168,7 +176,7 @@ class ReportWriter {
         }
         html.append("<div class=\"metin\">\n<p class=\"durum\"><b>").append(tag).append("</b>").append(deploy)
                 .append("</p>\n<h1").append(title.length() > LONG_TITLE ? " class=\"uzun\"" : "").append(">")
-                .append(esc(title)).append("</h1>\n<p class=\"ozet\">").append(esc(text)).append("</p>\n")
+                .append(esc(title)).append("</h1>\n").append(text.isEmpty() ? "" : "<p class=\"ozet\">" + esc(text) + "</p>\n")
                 .append(extraHtml).append("</div>\n</div>\n");
     }
 

@@ -51,10 +51,18 @@ public class GeminiClient {
         this.secrets = secrets;
     }
 
-    /** Model mesgulse hemen siradaki modele gecer; hepsi mesgulse biraz bekleyip bastan baslar. */
     public JsonNode ask(String prompt, String schemaJson) throws GeminiUnavailableException {
+        return ask(prompt, schemaJson, TOTAL_TIMEOUT);
+    }
+
+    /**
+     * Model mesgulse hemen siradaki modele gecer; hepsi mesgulse biraz bekleyip bastan baslar.
+     *
+     * @param totalTimeout butun denemelerin toplam suresi
+     */
+    public JsonNode ask(String prompt, String schemaJson, Duration totalTimeout) throws GeminiUnavailableException {
         String body = body(mask(prompt), schemaJson);
-        long deadline = System.nanoTime() + TOTAL_TIMEOUT.toNanos();
+        long deadline = System.nanoTime() + totalTimeout.toNanos();
         String lastError = "";
         for (int round = 0; round <= waitSeconds.size(); round++) {
             if (round > 0) {

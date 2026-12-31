@@ -28,7 +28,8 @@ public class Main {
     private static int runTests(Config config, ReportWriter report) {
         try (AppServer app = new AppServer(config.projectDir(), config.appPort(),
                 config.reportDir().resolve("uygulama.log"))) {
-            ScenarioPlanner planner = new ScenarioPlanner(gemini(config), config);
+            GeminiClient gemini = gemini(config);
+            ScenarioPlanner planner = new ScenarioPlanner(gemini, config);
             TestAgent.Brain brain = new TestAgent.Brain() {
                 @Override
                 public Plan plan() throws GeminiUnavailableException {
@@ -43,7 +44,9 @@ public class Main {
             };
             List<Scenario> backup = ScenarioPlanner.readBackupScenarios(config.agentDir().resolve("yedek-senaryolar.json"));
             TestReport result = new TestAgent(brain, new ScenarioRunner(app, config.users(), planner.preconditions())::run, backup).run();
-            report.writeTestReport(result);
+            RunSummary summary = new RunSummaryReader(config.projectDir(),
+                    config.agentDir().resolve("target").resolve("onceki-calisma.properties")).read(result);
+            report.writeTestReport(result, summary, new Commentator(gemini).comment(result, summary));
             Console.print("AI AGENT SONUCU: " + result.outcome() + ". Rapor: ai-rapor.html");
             return result.outcome() == TestReport.Outcome.KALDI ? 1 : 0;
         } catch (IOException | RuntimeException e) {
